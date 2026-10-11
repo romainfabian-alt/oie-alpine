@@ -1,7 +1,11 @@
 // Numéro de version du cache : à incrémenter (oie-alpine-v2, v3, ...) à
 // CHAQUE modification d'un fichier listé dans FICHIERS. Sans ça, l'iPad déjà
 // installé continue de servir l'ancienne version indéfiniment.
-var CACHE = "oie-alpine-v6";
+var CACHE = "oie-alpine-v7";
+// Tous les caches de cette application commencent ainsi. L'origine (romainfabian-alt.github.io) est partagée avec les
+// autres applications du cabinet (L'Oie Alpine à la maison, Réactivité), dont le stockage de cache est commun : on ne
+// supprime jamais que les anciens caches de celle-ci.
+var PREFIXE = "oie-alpine-";
 
 var FICHIERS = [
   "./",
@@ -58,7 +62,7 @@ self.addEventListener("install", function (e) {
 
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (noms) {
-    return Promise.all(noms.map(function (n) { return n === CACHE ? null : caches.delete(n); }));
+    return Promise.all(noms.map(function (n) { return n !== CACHE && n.indexOf(PREFIXE) === 0 ? caches.delete(n) : null; }));
   }).then(function () { return self.clients.claim(); }));
 });
 
