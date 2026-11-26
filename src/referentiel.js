@@ -50,6 +50,12 @@
   // Les zones jouables (plateaux). « complexe » n'a pas de plateau propre.
   var ZONES_PLATEAU = ["membre_inferieur", "membre_superieur", "tronc", "full_body"];
 
+  // Durées de partie au choix (décision de Romain du 26/11/2026), en minutes de
+  // jeu en solo, sans l'échauffement : un plateau par zone, niveau et durée.
+  // 30 min est proposé la toute première fois, puis l'iPad retient le dernier choix.
+  var DUREES = [20, 30, 45, 55];
+  var DUREE_DEFAUT = 30;
+
   var PHASES = [
     { min: 1, max: 3, libelle: "Reprise" },
     { min: 4, max: 6, libelle: "Renforcement" },
@@ -81,7 +87,8 @@
 
   var Referentiel = {
     MATERIEL: MATERIEL, FILTRES: FILTRES, ZONES: ZONES, ZONES_PLATEAU: ZONES_PLATEAU,
-    PHASES: PHASES, MOTS_INTERDITS: MOTS_INTERDITS, zoneDeChaine: zoneDeChaine, phaseDe: phaseDe
+    PHASES: PHASES, MOTS_INTERDITS: MOTS_INTERDITS, zoneDeChaine: zoneDeChaine, phaseDe: phaseDe,
+    DUREES: DUREES, DUREE_DEFAUT: DUREE_DEFAUT
   };
   if (typeof module !== "undefined" && module.exports) module.exports = Referentiel;
   else global.Referentiel = Referentiel;

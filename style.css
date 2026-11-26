@@ -9,11 +9,19 @@
   --j0: #D9483B; --j1: #2E6FB0; --j2: #E0A526; --j3: #3F9A5B;
   --bandeau: 84px; --tactile: 60px; --rayon: 14px;
 }
+/* Couleurs qui étaient écrites en dur, en variables depuis le mode sombre (v8,
+   26/11/2026) : même rendu qu'avant en clair. */
+:root { --sapin-ombre: #1D2C24; --champ: #FFFFFF; --eteint: #D8D0C3; --creme: #F6EBDD; --cuivre-fonce: #7A5230;
+  --montagne: #F2EBDF; --cuivre-eclat: #E3B98F; }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--ivoire); color: var(--cacao);
   font-family: "Jura", system-ui, sans-serif; font-weight: 500; -webkit-user-select: none; user-select: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-#racine { height: 100%; }
+/* Marge du haut (v8, comme Réactivité le 26/11/2026) : sur l'iPad du cabinet,
+   le haut de l'écran est flouté par le système. Les titres et le bandeau de la
+   partie (« Terminer ») descendent sous cette zone, sans toucher aux réglages
+   de l'iPad. Chaque écran garde toute la hauteur restante (height: 100%). */
+#racine { height: 100%; padding-top: calc(env(safe-area-inset-top, 0px) + 56px); }
 
 /* ---------------------------------------------------------------- écran et éléments communs */
 .ecran { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--ivoire); color: var(--cacao);
@@ -33,12 +41,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .titre-tour { font-family: "Italiana", serif; font-weight: 400; font-size: 46px; letter-spacing: 0.03em; line-height: 1; }
 .lancer-res, .titre-tour { font-variant-numeric: lining-nums; }
 .titre-tour b { font-family: "Jura", sans-serif; font-weight: 600; font-size: 40px; letter-spacing: 0; }
+.titre-tour b, .lancer-res b { color: var(--joueur); }
 
 .bouton { min-height: var(--tactile); padding: 0 22px; border-radius: var(--rayon); border: 2px solid var(--cacao); background: var(--papier);
   display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; font-size: 21px; line-height: 1.1; color: var(--cacao); }
 .bouton:active { transform: scale(.97); }
 .bouton-discret { border-color: var(--filet); background: transparent; }
-.bouton-principal { background: var(--sapin); border-color: var(--sapin); color: var(--ivoire); box-shadow: 0 3px 0 #1D2C24; }
+.bouton-principal { background: var(--sapin); border-color: var(--sapin); color: var(--ivoire); box-shadow: 0 3px 0 var(--sapin-ombre); }
 .bouton-large { min-height: 72px; padding: 0 44px; font-size: 30px; }
 .bouton-carre { width: 60px; height: 60px; padding: 0; font-size: 34px; font-weight: 600; }
 
@@ -63,13 +72,25 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .zones { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 .tuile-zone { flex: 1 1 0; min-height: 60px; max-height: 84px; border-radius: var(--rayon); border: 2px solid var(--filet); background: var(--papier); display: flex; align-items: center; gap: 16px;
   padding: 0 18px; font-weight: 600; font-size: 22px; color: var(--sapin); text-align: left; }
-.tuile-zone.choisie { background: var(--sapin); border-color: var(--sapin); color: var(--ivoire); box-shadow: 0 3px 0 #1D2C24; }
+.tuile-zone.choisie { background: var(--sapin); border-color: var(--sapin); color: var(--ivoire); box-shadow: 0 3px 0 var(--sapin-ombre); }
 .accueil-droite { flex: 1; padding: 44px 40px 32px; display: flex; flex-direction: column; min-width: 0; }
-.accueil-titre { display: flex; align-items: baseline; gap: 24px; }
+.accueil-titre { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 24px; }
 .accueil-titre .titre-ecran { font-size: 52px; white-space: nowrap; }
 .accueil-titre .sous-titre { font-size: 16px; max-width: 380px; }
+/* Durée de la partie (v8) : quatre boutons à droite du titre de la zone ; ils
+   passent dessous quand la place manque (petit iPad). */
+.durees { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.durees-titre { font-size: 15px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cuivre); margin-right: 6px; }
+.bouton-duree { min-height: var(--tactile); min-width: 80px; padding: 0 10px; border-radius: var(--rayon); border: 2px solid var(--filet);
+  background: var(--papier); color: var(--sapin); font-size: 16px; font-weight: 600; white-space: nowrap; }
+.bouton-duree b { font-size: 24px; font-weight: 600; }
+.bouton-duree.choisie { background: var(--sapin); border-color: var(--sapin); color: var(--ivoire); box-shadow: 0 3px 0 var(--sapin-ombre); }
+.bouton-duree:active { transform: scale(.97); }
 .phases { flex: 1; margin-top: 26px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; min-height: 0; }
-.phase { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+/* min-width: 0 : sur le petit iPad (1180 px), le matériel tient sur une ligne
+   coupée par « … » ; sans cela, sa largeur élargissait les colonnes et la
+   dernière phase sortait de l'écran à droite. */
+.phase { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
 .phase-titre { font-weight: 600; font-size: 17px; color: var(--sapin); padding-bottom: 8px; border-bottom: 2px solid var(--cuivre); display: flex; flex-direction: column; }
 .phase-titre span { font-weight: 500; font-size: 14px; color: var(--cacao-doux); margin-top: 2px; }
 .tuile-plateau { flex: 1; position: relative; overflow: hidden; border-radius: var(--rayon); border: 2px solid var(--filet); background: var(--papier);
@@ -99,7 +120,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .champ { display: flex; flex-direction: column; gap: 6px; }
 .champ-lib { font-size: 14px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--cuivre); }
 .champ-lib em { font-style: normal; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--cacao-doux); margin-left: 4px; }
-.saisie { height: 60px; border-radius: 12px; border: 2px solid var(--cacao); background: #fff; display: flex; align-items: center; padding: 0 16px; font-size: 24px; font-weight: 600; }
+.saisie { height: 60px; border-radius: 12px; border: 2px solid var(--cacao); background: var(--champ); color: var(--cacao); display: flex; align-items: center; padding: 0 16px; font-size: 24px; font-weight: 600; }
 .curseur { display: inline-block; width: 2px; height: 28px; background: var(--joueur); margin-left: 3px; }
 .niveau { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .niveau-val { display: flex; flex-direction: column; align-items: center; font-weight: 600; font-size: 44px; line-height: 1; }
@@ -108,7 +129,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .filtre { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 10px 0 14px;
   border-radius: 12px; background: var(--ivoire); font-size: 16px; line-height: 1.2; }
 .filtre.actif { background: var(--sapin-voile); color: var(--sapin); font-weight: 600; }
-.interrupteur { flex: none; width: 54px; height: 32px; border-radius: 16px; background: #D8D0C3; position: relative; }
+.interrupteur { flex: none; width: 54px; height: 32px; border-radius: 16px; background: var(--eteint); position: relative; }
 .interrupteur::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
 .actif .interrupteur { background: var(--sapin); }
 .actif .interrupteur::after { left: 25px; }
@@ -213,7 +234,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .modal-entete { background: var(--sapin); color: var(--ivoire); display: flex; align-items: center; gap: 22px; padding: 26px 34px; }
 .modal-entete > div { flex: 1; }
 .modal-entete .pastille-joueur { box-shadow: 0 0 0 3px var(--sapin), 0 0 0 5px var(--ivoire); }
-.modal-sur { font-size: 15px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #E3B98F; }
+.modal-sur { font-size: 15px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--cuivre-eclat); }
 .modal-titre { font-family: "Italiana", serif; font-weight: 400; font-size: 62px; line-height: 1; margin-top: 4px; letter-spacing: .03em; }
 .modal-corps { padding: 28px 34px 34px; }
 .modal-question { font-size: 26px; font-weight: 600; margin-bottom: 22px; }
@@ -223,8 +244,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .choix-bouton { flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; min-height: 150px; padding: 20px 24px; border-radius: 18px; text-align: left; }
 .choix-titre { font-size: 30px; }
 .choix-detail { font-size: 17px; font-weight: 500; color: var(--cacao-doux); }
-.choix-difficile { border-color: var(--cuivre); background: #F6EBDD; box-shadow: 0 3px 0 var(--cuivre); }
-.choix-difficile .choix-titre { color: #7A5230; }
+.choix-difficile { border-color: var(--cuivre); background: var(--creme); box-shadow: 0 3px 0 var(--cuivre); }
+.choix-difficile .choix-titre { color: var(--cuivre-fonce); }
 
 /* ---------------------------------------------------------------- vue 5 : cartes d'effort */
 /* Lisibilité à 2 m (iPad de 250 mm de large pour 1180 px : 1 px vaut 0,21 mm).
@@ -264,7 +285,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .carte-dosage { font-weight: 600; font-size: calc(64px * var(--ech)); line-height: 1; letter-spacing: -0.01em; display: flex; align-items: baseline; gap: 10px; }
 .carte-dosage small { font-size: calc(30px * var(--ech2)); font-weight: 600; }
 .carte-dosage-texte { font-size: calc(30px * var(--ech)); line-height: 1.15; letter-spacing: 0; color: var(--cacao); }
-.carte-charge { font-size: calc(16px * var(--ech2)); font-weight: 600; color: #7A5230; background: #F6EBDD; border-left: 4px solid var(--cuivre); padding: 6px 10px; border-radius: 4px; line-height: 1.25; }
+.carte-charge { font-size: calc(16px * var(--ech2)); font-weight: 600; color: var(--cuivre-fonce); background: var(--creme); border-left: 4px solid var(--cuivre); padding: 6px 10px; border-radius: 4px; line-height: 1.25; }
 /* Minuteur : les chiffres passent avant l'anneau. Seul un temps long
    (« 1 min 30 s ») dans une colonne de quatre joueurs oblige à effacer
    l'anneau ; partout ailleurs il reste. Le bouton passe à la ligne si besoin. */
@@ -292,7 +313,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ecran-podium { align-items: center; }
 .podium-montagne { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 520px; }
 .podium-montagne .m2 { fill: none; stroke: var(--cuivre); stroke-width: 1.5; opacity: .55; }
-.podium-montagne .m1 { fill: #F2EBDF; stroke: none; }
+.podium-montagne .m1 { fill: var(--montagne); stroke: none; }
 .podium-tete { position: relative; text-align: center; padding-top: 40px; }
 .titre-podium { font-family: "Italiana", serif; font-weight: 400; font-size: 96px; line-height: 1; letter-spacing: .04em; margin: 8px 0 10px; }
 .podium { position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 0; width: 780px; align-self: flex-start; margin-left: 60px; }
@@ -452,6 +473,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   border: 2px dashed var(--filet); background: transparent; display: flex; align-items: center; justify-content: center;
   gap: 10px; font-weight: 600; font-size: 17px; color: var(--cacao-doux); }
 .lien-regles .picto { color: var(--cuivre); }
+/* « Règles du jeu » et le petit bouton clair / sombre (v8), côte à côte. */
+.accueil-actions { flex: none; display: flex; gap: 8px; margin-top: 10px; }
+.accueil-actions .lien-regles { flex: 1; margin-top: 0; min-width: 0; }
+.bouton-apparence { flex: none; width: 46px; min-height: 46px; padding: 0; border-radius: var(--rayon); border: 2px dashed var(--filet);
+  background: transparent; display: flex; align-items: center; justify-content: center; }
+.bouton-apparence .picto { color: var(--cuivre); }
+.bouton-apparence:active, .lien-regles:active { transform: scale(.97); }
 
 /* iPad Air 13 pouces : la place gagnée sert au confort de lecture. */
 @media (min-width: 1300px) {
@@ -470,7 +498,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .pied-regles { height: 96px; }
   .pied-regles .pied-note { font-size: 17px; }
   .bouton-suite { min-height: 76px; padding: 0 42px; font-size: 32px; }
-  .lien-regles { min-height: 54px; font-size: 19px; margin-top: 12px; }
+  .lien-regles { min-height: 54px; font-size: 19px; }
+  .bouton-apparence { width: 54px; min-height: 54px; }
+  .accueil-actions { margin-top: 12px; }
 }
 
 
@@ -515,7 +545,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ill-dosage { font-family: "Jura", sans-serif; font-weight: 600; font-size: 34px; fill: var(--cacao); }
 .ill-coches polyline { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .ill-bouton { fill: var(--sapin); }
-.ill-bouton-ombre { fill: #1D2C24; }
+.ill-bouton-ombre { fill: var(--sapin-ombre); }
 .ill-bouton-texte { font-family: "Jura", sans-serif; font-weight: 600; font-size: 26px; fill: var(--ivoire); text-anchor: middle; }
 
 @media (min-width: 1300px) {
@@ -532,8 +562,127 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* iPad 1180 × 820 : les colonnes de trois plateaux sont trop basses pour
    quatre lignes. Les pièges (déjà visibles sur le plateau) s'effacent, le
    matériel tient sur une ligne. */
+/* iPad de 820 px de haut : la marge du haut contre le flou (v8) prend 56 px ;
+   le logo et le titre de la colonne de gauche se resserrent pour que
+   « Règles du jeu » reste visible en bas. */
+@media (max-height: 900px) {
+  .logo-cabinet { height: 70px; }
+  .titre-jeu { font-size: 74px; }
+  .crete { margin: 12px 0 14px; }
+  .accroche { margin-bottom: 20px; }
+}
+
+/* Plateaux de 45 et 55 min (8 lignes) sur l'iPad de 1180 × 820 : une case fait
+   80 px, le lancer tient sur deux lignes de cases (156 px) en se resserrant. */
+@media (max-width: 1299px) {
+  .coeur-serre { gap: 16px; padding: 0 18px; }
+  .coeur-serre .lancer-de { gap: 10px; }
+  .coeur-serre .lancer-de .de { width: 72px; height: 72px; }
+  .coeur-serre .de-nombre { font-size: 72px; }
+  .coeur-serre .lancer-sur { font-size: 12px; }
+  .coeur-serre .lancer-res { font-size: 34px; }
+  .coeur-serre .lancer-res b { font-size: 28px; }
+  .coeur-serre .lancer-effet { font-size: 15px; margin-top: 4px; }
+  .coeur-serre .bouton-lancer { min-height: 80px; padding: 0 22px; font-size: 24px; }
+}
+
 @media (max-width: 1299px) {
   .tuile-pieges { display: none; }
   .tuile-materiel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .tuile-meta { gap: 3px; max-width: 100%; }
 }
+
+/* ================================================================ mode sombre aux couleurs du cabinet (v8, 26/11/2026)
+   Charte Kiné Sport Tignes (design system du cabinet, comme Réactivité v7) :
+   fond bleu nuit #0E2A3B, cartes #173242, texte blanc neige #F6F8FA, gris
+   #8C99A4 pour les étiquettes, un seul accent, l'orange #E07A2F. Posé sur
+   <html> par index.html (avant le premier dessin, sans éclair blanc) puis par
+   src/app.js : data-theme="sombre" quand on a touché la lune sur l'accueil.
+   Le clair garde les couleurs de l'Oie (sapin, cuivre, ivoire). Les polices
+   ne changent pas. Les couleurs des pions et le dé non plus. */
+:root[data-theme="sombre"] {
+  color-scheme: dark;
+  --ivoire: #0E2A3B; --papier: #173242; --cacao: #F6F8FA; --sapin: #E07A2F; --cuivre: #E07A2F;
+  --filet: #2A4A5C; --cacao-doux: #8C99A4; --sapin-voile: #1E3C4E;
+  --sapin-ombre: #965E33; --champ: #0E2A3B; --eteint: #3B5566; --creme: #353D3F; --cuivre-fonce: #F2A46F;
+  --montagne: #173242; --cuivre-eclat: #0E2A3B;
+}
+/* La charte réserve l'orange aux fonds (boutons, choix actifs) et aux chiffres
+   sur bleu nuit : sur une carte #173242, il ne contraste qu'à 4,45:1. Les
+   textes qui étaient en vert sapin y passent en blanc neige, les étiquettes
+   en gris ; les pictogrammes restent orange. */
+:root[data-theme="sombre"] .tuile-zone,
+:root[data-theme="sombre"] .bouton-duree,
+:root[data-theme="sombre"] .tuile-duree b,
+:root[data-theme="sombre"] .filtre.actif,
+:root[data-theme="sombre"] .carte-objectif,
+:root[data-theme="sombre"] .carte-bilan,
+:root[data-theme="sombre"] .etape-bandeau,
+:root[data-theme="sombre"] .illu-titre { color: var(--cacao); }
+:root[data-theme="sombre"] .tuile-zone.choisie,
+:root[data-theme="sombre"] .bouton-duree.choisie { color: var(--ivoire); }
+:root[data-theme="sombre"] .tuile-zone:not(.choisie) .picto,
+:root[data-theme="sombre"] .etape-bandeau .picto { color: var(--sapin); }
+:root[data-theme="sombre"] .niveau-val small,
+:root[data-theme="sombre"] .champ-lib,
+:root[data-theme="sombre"] .carte-type { color: var(--cacao-doux); }
+/* Prénom à la couleur du pion : éclairci d'un quart de blanc neige, sinon le
+   bleu tomberait à 2,8:1 sur le bleu nuit. Les pions eux-mêmes ne changent pas. */
+:root[data-theme="sombre"] .titre-tour b,
+:root[data-theme="sombre"] .lancer-res b { color: color-mix(in srgb, var(--joueur) 75%, #F6F8FA); }
+/* Le détail du choix « difficile » (col) sur son fond teinté d'orange. */
+:root[data-theme="sombre"] .choix-difficile .choix-detail { color: #B4BEC6; }
+/* Orange clair (#F2A46F) là où l'orange pose sur un fond teinté. */
+:root[data-theme="sombre"] .etape-annulation { background: rgba(224, 122, 47, .16); color: var(--cuivre-fonce); }
+:root[data-theme="sombre"] .tuile-relief polyline { fill: rgba(224, 122, 47, .10); }
+:root[data-theme="sombre"] .coeur { box-shadow: inset 0 0 0 5px var(--ivoire), inset 0 0 0 6px rgba(224, 122, 47, .35); }
+:root[data-theme="sombre"] .modal-fond { background: rgba(3, 12, 18, .62); }
+/* Le logo ne se pose jamais seul sur bleu nuit (charte) : pastille blanc neige. */
+:root[data-theme="sombre"] .logo-cabinet { width: 90px; height: 90px; padding: 9px; border-radius: 50%; background: #F6F8FA; object-fit: contain; }
+@media (max-height: 900px) {
+  :root[data-theme="sombre"] .logo-cabinet { width: 70px; height: 70px; padding: 7px; }
+}
+/* Podium : orange, puis argent et gris, texte bleu nuit lisible sur chacun. */
+:root[data-theme="sombre"] .marche-2 .marche-bloc { background: #C9D1D8; }
+:root[data-theme="sombre"] .marche-3 .marche-bloc { background: #A7B3BD; }
+:root[data-theme="sombre"] .marche-4 .marche-bloc { background: #8C99A4; }
+/* Cases du plateau : bleu nuit qui s'éclaircit avec l'altitude (prairie, roche,
+   neige), un cran par classe teinte-0 à teinte-10 (src/rendu-plateau.js) ; les
+   cases spéciales un peu plus claires, cerclées d'orange. */
+:root[data-theme="sombre"] .teinte-0 { fill: #143A3E !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-0 { fill: #204448 !important; }
+:root[data-theme="sombre"] .teinte-1 { fill: #153940 !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-1 { fill: #21444A !important; }
+:root[data-theme="sombre"] .teinte-2 { fill: #173841 !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-2 { fill: #23434B !important; }
+:root[data-theme="sombre"] .teinte-3 { fill: #183643 !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-3 { fill: #24414D !important; }
+:root[data-theme="sombre"] .teinte-4 { fill: #1A3544 !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-4 { fill: #26404E !important; }
+:root[data-theme="sombre"] .teinte-5 { fill: #1B3446 !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-5 { fill: #273F50 !important; }
+:root[data-theme="sombre"] .teinte-6 { fill: #1C3649 !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-6 { fill: #284153 !important; }
+:root[data-theme="sombre"] .teinte-7 { fill: #1D384C !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-7 { fill: #294356 !important; }
+:root[data-theme="sombre"] .teinte-8 { fill: #1E394F !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-8 { fill: #2A4458 !important; }
+:root[data-theme="sombre"] .teinte-9 { fill: #1F3B52 !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-9 { fill: #2B455B !important; }
+:root[data-theme="sombre"] .teinte-10 { fill: #203D55 !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-10 { fill: #2C475E !important; }
+/* Les trois cases du dessin « Avance » des règles (prairie, roche, neige). */
+:root[data-theme="sombre"] .ill-case[x="10"] { fill: #143A3E !important; }
+:root[data-theme="sombre"] .ill-case[x="80"] { fill: #1B3446 !important; }
+:root[data-theme="sombre"] .ill-case[x="150"] { fill: #203D55 !important; }
+/* Textes du plateau : altitudes et noms des cases spéciales en orange clair,
+   numéros en gris clair, tous à 4,5:1 au moins sur chaque teinte. Le sommet,
+   orange, garde son texte bleu nuit. */
+:root[data-theme="sombre"] .case-alt,
+:root[data-theme="sombre"] .case-lib,
+:root[data-theme="sombre"] .case-cible,
+:root[data-theme="sombre"] .case-arrivee .case-num { fill: var(--cuivre-fonce); }
+:root[data-theme="sombre"] .case-num { fill: #A7B3BD; }
+:root[data-theme="sombre"] .case-sommet .case-lib,
+:root[data-theme="sombre"] .case-sommet .case-alt,
+:root[data-theme="sombre"] .case-sommet .case-num { fill: var(--ivoire); }

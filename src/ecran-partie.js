@@ -61,13 +61,16 @@
       return res;
     }
     function bloc(cols, l, h) { return { l: l, c: cols[0], largeur: cols.length, hauteur: h }; }
+    // Le bloc le plus large l'emporte (à largeur égale, le plus haut) : un
+    // reste de tour de spirale en haut du centre ne doit pas serrer le lancer
+    // dans 4 colonnes quand 8 sont libres juste dessous (plateau de 68 cases).
     var coeur = null, liste = null;
-    for (var l = 0; l < g.lignes - 1 && !coeur; l++) {
+    for (var l = 0; l < g.lignes - 1; l++) {
       var a = libres(l), b = contigues(libres(l + 1).filter(function (c) { return a.indexOf(c) !== -1; }));
-      if (b.length >= 4) {
+      if (b.length >= 4 && (!coeur || b.length > coeur.largeur)) {
         coeur = bloc(b, l, 2);
         var suivante = l + 2 < g.lignes ? contigues(libres(l + 2)) : [];
-        if (suivante.length) liste = bloc(suivante, l + 2, 1);
+        liste = suivante.length ? bloc(suivante, l + 2, 1) : null;
       }
     }
     return { g: g, coeur: coeur, liste: liste };
@@ -231,6 +234,10 @@
         if (global.console) global.console.error(e);
         panne = true;
       }
+      // Reprise (v8) : la partie est enregistrée après chaque action réussie
+      // (l'app l'efface dès qu'elle est finie). Un enregistrement raté ne
+      // gêne jamais le jeu.
+      if (!panne && o.surChangement) { try { o.surChangement(p); } catch (e2) { /* sans gravité */ } }
       if (forcer || signature() !== avant) verrouJusqua = Date.now() + VERROU_MS;
       dessiner();
       return true;
@@ -292,7 +299,10 @@
       ]);
     }
 
-    function sousPlateau() { return R.ZONES[p.plateau.zone].libelle + " · Plateau " + p.plateau.niveau; }
+    // « Membre inférieur · Plateau 4 · 30 min » (la durée depuis la v8).
+    function sousPlateau() {
+      return R.ZONES[p.plateau.zone].libelle + " · Plateau " + p.plateau.niveau + (p.plateau.duree ? " · " + p.plateau.duree + " min" : "");
+    }
 
     // ---------------------------------------------------------- échauffement
 
@@ -484,7 +494,7 @@
         }
         enfants.push(UI.el("div", { classe: "lancer-texte" }, [
           UI.el("p", { classe: "lancer-sur", texte: "Dernier lancer" }),
-          UI.el("p", { classe: "lancer-res" }, [UI.el("b", { style: "color:" + j.couleur, texte: j.prenom }), doc.createTextNode(" a\u00a0fait\u00a0"), chiffreDe(dernier.r.de)]),
+          UI.el("p", { classe: "lancer-res" }, [UI.el("b", { style: "--joueur:" + j.couleur, texte: j.prenom }), doc.createTextNode(" a\u00a0fait\u00a0"), chiffreDe(dernier.r.de)]),
           ligneEffet
         ]));
       } else {
@@ -577,7 +587,10 @@
       }
 
       cadre.appendChild(nouveauSvg());
-      if (z.coeur) cadre.appendChild(UI.el("div", { classe: "coeur", style: placer(z.coeur, z.g) }, coeurLancer(actif)));
+      // Plateaux de 8 lignes (45 et 55 min) : le lancer n'a que deux lignes de
+      // cases, plus basses ; style.css le resserre sur le petit iPad.
+      if (z.coeur) cadre.appendChild(UI.el("div", { classe: "coeur" + (z.g.lignes >= 8 ? " coeur-serre" : ""),
+        style: placer(z.coeur, z.g) }, coeurLancer(actif)));
       var liste = z.liste
         ? UI.el("div", { classe: "cordee-liste", style: placer(z.liste, z.g) }, listePositions(joueursDessines())) : null;
       if (liste) cadre.appendChild(liste);
@@ -597,16 +610,18 @@
 
       // Pendant la présentation, le bandeau annonce le résultat du lanceur,
       // même si le moteur est déjà passé à l'effort.
+      // Le prénom prend la couleur de son pion par --joueur (style.css), que le
+      // mode sombre éclaircit pour qu'elle reste lisible sur le bleu nuit.
       var gauche, lanceur = p.attente ? p.joueurs[p.attente.joueur] : (vue ? p.joueurs[dernier.r.joueur] : null);
       if (lanceur && dernier && dernier.tour === p.tour && dernier.r.joueur === lanceur.id) {
         gauche = [pastille(lanceur, 40), UI.el("h2", { classe: "titre-tour" }, [
-          UI.el("b", { style: "color:" + lanceur.couleur, texte: lanceur.prenom }), doc.createTextNode(" a\u00a0fait\u00a0"), chiffreDe(dernier.r.de)])];
+          UI.el("b", { style: "--joueur:" + lanceur.couleur, texte: lanceur.prenom }), doc.createTextNode(" a\u00a0fait\u00a0"), chiffreDe(dernier.r.de)])];
       } else if (lanceur) {
         gauche = [pastille(lanceur, 40), UI.el("h2", { classe: "titre-tour" }, [doc.createTextNode("À "),
-          UI.el("b", { style: "color:" + lanceur.couleur, texte: lanceur.prenom }), doc.createTextNode(" de choisir")])];
+          UI.el("b", { style: "--joueur:" + lanceur.couleur, texte: lanceur.prenom }), doc.createTextNode(" de choisir")])];
       } else if (actif) {
         gauche = [pastille(actif, 40), UI.el("h2", { classe: "titre-tour" }, [doc.createTextNode("À "),
-          UI.el("b", { style: "color:" + actif.couleur, texte: actif.prenom }), doc.createTextNode(" de lancer")])];
+          UI.el("b", { style: "--joueur:" + actif.couleur, texte: actif.prenom }), doc.createTextNode(" de lancer")])];
       } else {
         gauche = [UI.el("h2", { classe: "titre-ecran", texte: "Le plateau" })];
       }
@@ -925,7 +940,8 @@
           UI.el("p", { classe: "surtitre", texte: "Grande Motte · " + altitude(p.plateau.altitudes[derniere]) }),
           UI.el("h1", { classe: "titre-podium", texte: "Au sommet" }),
           UI.el("p", { classe: "sous-titre", texte: (tousAuSommet ? "Partie terminée en " + tours : "Partie arrêtée au tour " + p.tour) +
-            " sur le plateau " + sousPlateau().replace(" · Plateau", "") + "." }),
+            " sur le plateau " + R.ZONES[p.plateau.zone].libelle + " " + p.plateau.niveau +
+            (p.plateau.duree ? " (" + p.plateau.duree + " min)" : "") + "." }),
           chrono ? UI.el("p", { classe: "podium-chrono", texte: chrono }) : null
         ]),
         UI.el("main", { classe: "podium podium-" + groupes.length }, marches),

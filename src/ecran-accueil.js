@@ -1,6 +1,7 @@
 (function (global) {
-  // Écran d'accueil : choix de la zone puis du plateau (10 niveaux, groupés
-  // par phase). Reprend la mise en page de la maquette validée (tâche 11) ;
+  // Écran d'accueil : choix de la zone, de la durée (20, 30, 45 ou 55 min,
+  // depuis la v8) puis du plateau (10 niveaux, groupés par phase). Une partie
+  // interrompue est proposée à l'ouverture (Reprendre / Abandonner). Reprend la mise en page de la maquette validée (tâche 11) ;
   // pas de sous-titre ni de phrase d'accroche explicative (écrans opérés par
   // les kinés, décision du 13/09/2026), seule l'accroche sous le titre reste.
   var R = global.Referentiel, UI = global.UI;
@@ -42,6 +43,17 @@
       '<line x1="4" y1="6" x2="8" y2="6"/><line x1="4" y1="8" x2="6.6" y2="8"/></g></svg>');
   }
 
+  // Lune (passer en sombre) et soleil (revenir au clair), au trait.
+  var ICO_LUNE = '<path d="M9.8,7.7 A4.5,4.5 0 1 1 4.3,2.2 A3.7,3.7 0 0 0 9.8,7.7 Z"/>';
+  var ICO_SOLEIL = '<circle cx="6" cy="6" r="2.3"/><line x1="6" y1="0.9" x2="6" y2="2.1"/><line x1="6" y1="9.9" x2="6" y2="11.1"/>' +
+    '<line x1="0.9" y1="6" x2="2.1" y2="6"/><line x1="9.9" y1="6" x2="11.1" y2="6"/><line x1="2.4" y1="2.4" x2="3.2" y2="3.2"/>' +
+    '<line x1="8.8" y1="8.8" x2="9.6" y2="9.6"/><line x1="2.4" y1="9.6" x2="3.2" y2="8.8"/><line x1="8.8" y1="3.2" x2="9.6" y2="2.4"/>';
+  function icoApparence(sombre) {
+    return depuisHTML('<svg class="picto" width="26" height="26" viewBox="0 0 12 12" aria-hidden="true">' +
+      '<g fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">' +
+      (sombre ? ICO_SOLEIL : ICO_LUNE) + "</g></svg>");
+  }
+
   function crete() {
     return depuisHTML('<svg class="crete" viewBox="0 0 300 40" aria-hidden="true">' +
       '<polyline points="0,38 60,24 92,31 150,4 186,20 214,12 300,38"/><line x1="150" y1="4" x2="150" y2="-6"/></svg>');
@@ -58,6 +70,30 @@
       '<polyline points="0,44 ' + pts.join(" ") + ' 120,44"/></svg>');
   }
 
+  // « il y a 12 min », « il y a 1 h 05 ».
+  function depuis(ms) {
+    var m = Math.max(0, Math.round(ms / 60000));
+    if (m < 1) return "à l'instant";
+    if (m < 60) return "il y a " + m + " min";
+    return "il y a " + Math.floor(m / 60) + " h " + (m % 60 < 10 ? "0" : "") + (m % 60);
+  }
+
+  function listePrenoms(noms) {
+    if (noms.length < 2) return noms.join("");
+    return noms.slice(0, -1).join(", ") + " et " + noms[noms.length - 1];
+  }
+
+  // Texte de la fenêtre « Partie en cours » : où, avec qui, où on en était.
+  // p : la partie restaurée ; s : la sauvegarde (heure d'écriture).
+  function texteReprise(p, s, maintenant) {
+    var pl = p.plateau, z = R.ZONES[pl.zone];
+    var ou = (z ? z.libelle : pl.zone) + ", plateau " + pl.niveau + (pl.duree ? " (" + pl.duree + " min)" : "");
+    var qui = listePrenoms(p.joueurs.map(function (j) { return j.prenom; }));
+    var etat = p.phase === "echauffement" ? "pendant l'échauffement" : "au tour " + p.tour;
+    var quand = typeof s.ecrit === "number" ? ", " + depuis(maintenant - s.ecrit) : "";
+    return ou + " avec " + qui + " : arrêtée " + etat + quand + ".";
+  }
+
   function compte(plateau, type) { return plateau.cases.filter(function (c) { return c.type === type; }).length; }
   function pluriel(n, mot) { return n + " " + mot + (n > 1 ? "s" : ""); }
 
@@ -72,6 +108,39 @@
     // la maquette valide ne montre jamais l'écran d'accueil sans plateau.
     var zonesDisponibles = ORDRE_ZONES.filter(function (z) { return R.ZONES_PLATEAU.indexOf(z) !== -1; });
     var zoneChoisie = zonesDisponibles[0] || null;
+    var dureeChoisie = R.DUREES.indexOf(o.duree) !== -1 ? o.duree : R.DUREE_DEFAUT;
+    var apparence = o.apparence === "sombre" ? "sombre" : "clair";
+
+    // Petit bouton clair / sombre (v8), carré, à côté des règles : la lune
+    // en clair (passer en sombre), le soleil en sombre (revenir au clair).
+    // Sans libellé : la colonne est trop étroite pour « Règles du jeu » et
+    // un mot de plus. L'iPad retient le choix (o.surApparence).
+    function boutonApparence() {
+      var sombre = apparence === "sombre";
+      return UI.el("button", { type: "button", classe: "bouton-apparence", "aria-pressed": sombre ? "true" : "false",
+        "aria-label": sombre ? "Passer en affichage clair" : "Passer en affichage sombre",
+        onclick: function () {
+          apparence = sombre ? "clair" : "sombre";
+          if (o.surApparence) o.surApparence(apparence);
+          dessiner();
+        } }, [icoApparence(sombre)]);
+    }
+
+    // Durée de la partie (v8) : quatre boutons au-dessus des plateaux. Le
+    // choix est retenu par l'iPad (o.surDuree), pas les données des patients.
+    function choixDuree() {
+      return UI.el("div", { classe: "durees", role: "group", "aria-label": "Durée de jeu" }, [
+        UI.el("span", { classe: "durees-titre", texte: "Durée" })
+      ].concat(R.DUREES.map(function (d) {
+        var choisie = d === dureeChoisie;
+        return boutonNu("bouton-duree" + (choisie ? " choisie" : ""), function () {
+          if (d === dureeChoisie) return;
+          dureeChoisie = d;
+          if (o.surDuree) o.surDuree(d);
+          dessiner();
+        }, [UI.el("b", { texte: String(d) }), global.document.createTextNode(" min")]);
+      })));
+    }
 
     function tuileZone(z) {
       return boutonNu("tuile-zone" + (z === zoneChoisie ? " choisie" : ""), function () { zoneChoisie = z; dessiner(); },
@@ -122,28 +191,49 @@
           // tuile : les tuiles sont plafonnées en hauteur, et l'espace libre
           // de la colonne doit retomber sous le bouton, pas au-dessus.
           UI.el("nav", { classe: "zones" }, zonesDisponibles.map(tuileZone).concat([
-            o.surRegles ? boutonNu("lien-regles", o.surRegles,
-              [icoRegles(), global.document.createTextNode("Règles du jeu")]) : null
+            UI.el("div", { classe: "accueil-actions" }, [
+              o.surRegles ? boutonNu("lien-regles", o.surRegles,
+                [icoRegles(), global.document.createTextNode("Règles du jeu")]) : null,
+              o.surApparence ? boutonApparence() : null
+            ])
           ]))
         ])
       ]);
       if (zoneChoisie) {
         var parNiveau = {};
-        o.plateaux.filter(function (p) { return p.zone === zoneChoisie; }).forEach(function (p) { parNiveau[p.niveau] = p; });
+        o.plateaux.filter(function (p) { return p.zone === zoneChoisie && p.duree === dureeChoisie; })
+          .forEach(function (p) { parNiveau[p.niveau] = p; });
         var phases = R.PHASES.map(function (phase) {
           var plateaux = [];
           for (var niv = phase.min; niv <= phase.max; niv++) if (parNiveau[niv]) plateaux.push(parNiveau[niv]);
           return sectionPhase(phase, plateaux);
         });
         ecran.appendChild(UI.el("main", { classe: "accueil-droite" }, [
-          UI.el("div", { classe: "accueil-titre" }, [UI.el("h2", { classe: "titre-ecran", texte: R.ZONES[zoneChoisie].libelle })]),
+          UI.el("div", { classe: "accueil-titre" }, [UI.el("h2", { classe: "titre-ecran", texte: R.ZONES[zoneChoisie].libelle }),
+            choixDuree()]),
           UI.el("div", { classe: "phases" }, phases)
         ]));
       }
       racine.appendChild(ecran);
     }
     dessiner();
+
+    // Partie interrompue (v8) : proposée tout de suite, avant de choisir quoi
+    // que ce soit. Abandonner efface la partie de l'iPad, après confirmation.
+    function proposerReprise() {
+      var r = o.reprise;
+      UI.modal("Partie en cours", r.texte, [
+        { texte: "Abandonner", action: function () {
+          UI.modal("Abandonner la partie ?", "Elle sera effacée de l'iPad.", [
+            { texte: "Annuler", action: proposerReprise },
+            { texte: "Abandonner", classe: "bouton-principal", action: r.surAbandonner }
+          ]);
+        } },
+        { texte: "Reprendre", classe: "bouton-principal", action: r.surReprendre }
+      ]);
+    }
+    if (o.reprise) proposerReprise();
   }
 
-  global.EcranAccueil = { afficher: afficher };
+  global.EcranAccueil = { afficher: afficher, texteReprise: texteReprise };
 })(typeof globalThis !== "undefined" ? globalThis : this);

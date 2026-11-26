@@ -155,6 +155,7 @@
     var ou = "plateau « " + pl.id + " »";
     if (R.ZONES_PLATEAU.indexOf(pl.zone) === -1) e.push(ou + " : zone inconnue");
     if (!(pl.niveau >= 1 && pl.niveau <= 10)) e.push(ou + " : niveau hors 1-10");
+    if (R.DUREES.indexOf(pl.duree) === -1) e.push(ou + " : durée inconnue");
     if (cases.length < 10) return e.concat([ou + " : trop court"]);
     if (cases[0].type !== "depart") e.push(ou + " : la première case doit être le départ");
     if (cases[fin].type !== "sommet") e.push(ou + " : la dernière case doit être le sommet");

@@ -102,7 +102,7 @@
             UI.el("div", { classe: "bandeau-titre" }, [
               UI.el("h2", { classe: "titre-ecran", texte: "Les grimpeurs" }),
               UI.el("p", { classe: "bandeau-sous", texte: R.ZONES[o.plateau.zone].libelle + " · Plateau " + o.plateau.niveau +
-                " · " + R.phaseDe(o.plateau.niveau).libelle })
+                " · " + R.phaseDe(o.plateau.niveau).libelle + (o.plateau.duree ? " · " + o.plateau.duree + " min" : "") })
             ])
           ]),
           UI.el("div", { classe: "bandeau-droite" })

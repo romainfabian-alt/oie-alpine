@@ -26,12 +26,17 @@
     avalanche: "Avalanche", sommet: "Sommet", col: "Col", chamois: "Chamois", duel: "Duel", cordee: "Cordée",
     meteo: "Météo", bivouac: "Bivouac", ravitaillement: "Ravitaillement" };
 
-  // Jusqu'à 48 cases : 10 × 6. Au-delà (plateaux de 72 cases depuis le
-  // 29/09) : 8 lignes, pour garder des cases assez grandes sur l'iPad et un
-  // centre libre de 2 lignes pour le lancer, plus une pour les positions.
+  // Jusqu'à 48 cases (plateaux de 20 et 30 min) : 6 lignes ; au-delà (45 et
+  // 55 min) : 8 lignes, pour garder des cases assez grandes sur l'iPad et un
+  // centre libre de 2 lignes pour le lancer, plus une pour les positions. On
+  // prend la grille la plus étroite (10 ou 12 colonnes au moins) dont le
+  // dernier tour de spirale garde assez de cases libres pour la ligne des
+  // positions : 2 tours de 6 lignes tiennent 4c + 8 cases, 3 tours de 8
+  // lignes 6c + 12. Plateaux de la v8 : 31 cases en 10 × 6, 45 en 11 × 6,
+  // 68 en 12 × 8, 83 en 13 × 8.
   function grille(n) {
-    if (n <= 48) return { colonnes: 10, lignes: 6 };
-    return { colonnes: Math.max(12, Math.ceil((n - 24) / 4)), lignes: 8 };
+    if (n <= 48) return { colonnes: Math.max(10, Math.ceil((n - 4) / 4)), lignes: 6 };
+    return { colonnes: Math.max(12, Math.ceil((n - 6) / 6)), lignes: 8 };
   }
 
   function spirale(n, colonnes, lignes) {
@@ -57,6 +62,10 @@
     return "#" + rgb.map(function (v) { var h = Math.round(v).toString(16); return h.length < 2 ? "0" + h : h; }).join("");
   }
   function melanger(a, b, t) { return [0, 1, 2].map(function (k) { return a[k] + (b[k] - a[k]) * t; }); }
+  // Cran de teinte (0 à 10) posé en classe sur chaque case : le mode sombre
+  // (style.css, « nuit sapin ») y met sa teinte de nuit ; la teinte claire
+  // ci-dessous reste celle du mode clair.
+  function cranTeinte(i, n) { return "teinte-" + Math.round((n > 1 ? i / (n - 1) : 0) * 10); }
   function teinte(i, n, speciale) {
     var t = n > 1 ? i / (n - 1) : 0, k = t <= PALIERS[1][0] ? 0 : 1;
     var a = PALIERS[k], b = PALIERS[k + 1];
@@ -119,7 +128,7 @@
       }
       var cible = (c.type === "telecabine" || c.type === "avalanche") && typeof c.cible === "number"
         ? '<text class="case-cible" x="' + (COTE - 10) + '" y="26" text-anchor="end">vers ' + (c.cible + 1) + "</text>" : "";
-      var fond = c.type === "sommet" ? "" : ' style="fill:' + teinte(i, n, special) + '"';
+      var fond = c.type === "sommet" ? "" : ' class="' + cranTeinte(i, n) + '" style="fill:' + teinte(i, n, special) + '"';
       morceaux.push('<g class="' + classes + '" transform="translate(' + x + "," + y + ')">' +
         '<rect width="' + COTE + '" height="' + COTE + '" rx="10"' + fond + '/>' +
         '<text class="case-num" x="11" y="26">' + (i + 1) + "</text>" + cible + corps +
@@ -167,7 +176,7 @@
     return morceaux.join("");
   }
 
-  var RenduPlateau = { grille: grille, spirale: spirale, svg: svg, ligniser: ligniser, teinte: teinte,
+  var RenduPlateau = { grille: grille, spirale: spirale, svg: svg, ligniser: ligniser, teinte: teinte, cranTeinte: cranTeinte,
     COULEURS: COULEURS, NOMS: NOMS, ICONES: ICONES };
   if (typeof module !== "undefined" && module.exports) module.exports = RenduPlateau;
   else global.RenduPlateau = RenduPlateau;

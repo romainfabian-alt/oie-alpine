@@ -9,20 +9,30 @@ hors ligne, une fois installée.
 
 1. Sur l'écran d'accueil (avec le logo du cabinet), choisir la **zone** :
    Membre inférieur, Tronc, Membre supérieur ou Full body.
-2. Choisir le **plateau**, numéroté de 1 à 10. Le numéro correspond à la
+2. Choisir la **durée** de la partie, en haut à droite : 20, 30, 45 ou
+   55 minutes de jeu en solo, sans l'échauffement. 30 min est proposé la
+   toute première fois, puis l'iPad retient le dernier choix.
+3. Choisir le **plateau**, numéroté de 1 à 10. Le numéro correspond à la
    difficulté : 1 à 3 « Reprise », 4 à 6 « Renforcement », 7 à 8
-   « Réathlétisation », 9 à 10 « Retour au sport ». Chaque plateau compte
-   72 cases, de 2 100 m (départ) à 3 656 m, la Grande Motte (sommet). Les
-   cases col, chamois, duel, cordée et météo y figurent en double. Les
-   plateaux de niveau 1 à 3 ont 1 avalanche et 1 crevasse. À partir du
-   niveau 4, ils ont 2 avalanches et toujours 1 crevasse. Les plateaux de
-   niveau 7 à 10 gardent ces mêmes cases et ajoutent en plus des cases
-   ravitaillement et cordée. Sur l'écran d'accueil, chaque plateau affiche
-   sa durée estimée (seul et à 4 joueurs), le matériel à sortir et, sur le
-   grand iPad, son nombre d'avalanches et de crevasses. La durée part d'une
-   partie chronométrée au cabinet (2,4 min par tour seul) ; à plusieurs,
-   c'est une estimation à recaler.
-3. Ajouter de 1 à 4 joueurs. Pour chacun :
+   « Réathlétisation », 9 à 10 « Retour au sport ». Chaque plateau va de
+   2 100 m (départ) à 3 656 m, la Grande Motte (sommet). Sa longueur dépend
+   de la durée : 31 cases pour 20 min, 45 pour 30 min, 68 pour 45 min, 83 pour
+   55 min. Les cases spéciales y sont réparties en proportion :
+   - à 45 et 55 min, comme sur les anciens plateaux de 72 cases : col,
+     chamois, duel, cordée et météo en double ; 1 avalanche aux niveaux 1 à 3,
+     2 à partir du niveau 4 ; toujours 1 crevasse ; des cases ravitaillement
+     et cordée en plus aux niveaux 7 à 10 ;
+   - à 20 et 30 min, moins de cases spéciales, mais toujours au moins une
+     avalanche, une crevasse et une télécabine. Les cases de repos (refuge,
+     ravitaillement, bivouac) se font plus rares : à 20 min, il n'y a ni
+     refuge ni bivouac, et un ravitaillement seulement aux niveaux 7 à 10.
+
+   Sur l'écran d'accueil, chaque plateau affiche sa durée estimée (seul et à
+   4 joueurs), le matériel à sortir et, sur le grand iPad, son nombre
+   d'avalanches et de crevasses. La durée part d'une partie chronométrée au
+   cabinet (2,4 min par tour seul) ; à plusieurs, c'est une estimation à
+   recaler.
+4. Ajouter de 1 à 4 joueurs. Pour chacun :
    - un prénom (facultatif),
    - une couleur de pion,
    - un niveau (1 à 10, réglé par défaut sur le niveau du plateau),
@@ -32,16 +42,42 @@ hors ligne, une fois installée.
 
 Ces écrans de mise en place sont à remplir par le kiné, pas par le patient.
 
-4. L'écran « Comment on joue » s'affiche ensuite, pour les patients : les
+5. L'écran « Comment on joue » s'affiche ensuite, pour les patients : les
    quatre étapes d'un tour en dessins et les cases spéciales en
    pictogrammes. « Commencer l'échauffement » et « Passer » mènent tous deux
    à la suite. Les règles complètes, en texte (piolet, cases collectives, fin
    de partie), restent consultables à tout moment depuis le bouton « Règles
    du jeu » de l'écran d'accueil, sous les zones.
-5. L'échauffement s'affiche ensuite, guidé selon la zone choisie. Il a lieu
+6. L'échauffement s'affiche ensuite, guidé selon la zone choisie. Il a lieu
    une seule fois, tous ensemble, avant le premier lancer de dé. Les
    exercices en secondes ont leur chrono (Démarrer / Pause), avec un bip à la
    fin.
+
+### Affichage clair ou sombre
+
+Le petit bouton carré à côté de « Règles du jeu », sur l'écran d'accueil,
+fait passer toute l'app en affichage sombre (la lune), aux couleurs du
+cabinet (bleu nuit et orange), ou la ramène en clair (le soleil). Les
+couleurs des pions et le dé ne changent pas. L'iPad retient le choix d'une ouverture à l'autre ; la toute
+première fois, l'app s'ouvre en clair.
+
+### Reprendre une partie interrompue
+
+La partie est enregistrée sur l'iPad à chaque action, dès l'échauffement. Si
+l'app est fermée ou l'iPad éteint en cours de partie, la fenêtre « Partie en
+cours » s'ouvre au retour sur l'accueil : où en était la partie, avec qui, et
+depuis quand. Deux choix :
+
+- **Reprendre** : la partie revient là où elle s'était arrêtée. Les cartes
+  déjà validées le restent. Un minuteur en cours repart de zéro. Si l'arrêt a
+  eu lieu pendant l'échauffement, il recommence au début. Le temps passé app
+  fermée ne compte pas dans le chrono du podium.
+- **Abandonner** : après confirmation, la partie est effacée de l'iPad.
+
+Une partie n'est proposée que pendant **2 heures** après la dernière action ;
+passé ce délai, elle est effacée sans rien demander. Elle est aussi effacée
+dès qu'elle se termine (sommet, « Terminer ») ou qu'on la quitte. Les
+prénoms ne restent donc jamais sur l'iPad. Rien n'est transmis.
 
 ### Un tour de jeu
 
@@ -177,10 +213,19 @@ d'erreur.
       cas : Réglages > Luminosité et affichage > Verrouillage automatique :
       Jamais.
 - [ ] Le bip de fin de minuteur s'entend bien dans la salle.
-- [ ] Une partie solo réelle, chronométrée, dure entre 45 et 50 minutes.
-      Noter la durée obtenue : elle sert à recalibrer la longueur des
-      plateaux si besoin. (Mesure du 29/09 : 30 min sur les anciens plateaux
-      de 44 cases, d'où le passage à 72 cases.)
+- [ ] Une partie solo réelle de chaque durée (20, 30, 45 et 55 min),
+      chronométrée : le podium affiche le temps de jeu. Noter les durées
+      obtenues : elles servent à recaler la longueur des plateaux si besoin.
+      (Mesure du 29/09 : 30 min sur les anciens plateaux de 44 cases ; les
+      plateaux de 72 cases faisaient environ 48 min, d'où les longueurs de
+      la v8.)
+- [ ] Reprise : fermer l'app en pleine partie (balayer vers le haut), la
+      rouvrir : « Partie en cours » propose de la reprendre, au bon tour.
+- [ ] Le haut de l'écran n'est plus flou sur les titres ni sur le bandeau
+      de la partie (« Terminer »).
+- [ ] Affichage sombre : toucher la lune sur l'accueil, jouer quelques
+      tours. Les cartes se lisent toujours à 2 mètres, les cases du plateau
+      se distinguent, et le choix est retenu à la réouverture de l'app.
 - [ ] Pour une partie à 4 joueurs, le matériel du cabinet suffit (haltères,
       kettlebells, élastiques, steps, tapis, en nombre suffisant).
 - [ ] Un patient avec le filtre « sans saut » ne reçoit jamais de saut, même

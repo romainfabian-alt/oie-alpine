@@ -387,11 +387,62 @@
 
   function classement(p) { return p.joueurs.slice().sort(function (a, b) { return a.rang - b.rang || a.id - b.id; }); }
 
+  // ------------------------------------------------------------ reprise (v8)
+  // L'état d'une partie est fait de données simples : tout sauf le plateau
+  // (gardé par son id) et le contexte (bibliothèque, événements, hasard), qui
+  // sont redonnés à la reprise. Le hasard n'est pas gardé : la suite de la
+  // partie tire de nouveaux exercices, ce qui est sans conséquence.
+  var PHASES = ["echauffement", "lancer", "effort", "fini"];
+
+  function exporter(p) {
+    var etat = {};
+    Object.keys(p).forEach(function (k) { if (k !== "ctx" && k !== "plateau") etat[k] = p[k]; });
+    etat.plateau = p.plateau.id;
+    return JSON.parse(JSON.stringify(etat));
+  }
+
+  function entierEntre(n, min, max) { return typeof n === "number" && n % 1 === 0 && n >= min && n <= max; }
+
+  // Forme minimale d'un état enregistré : de quoi ne jamais rendre une partie
+  // vide, tronquée ou d'une autre forme. Lève une erreur courte sinon.
+  function verifierEtat(etat, plateau) {
+    var js = etat.joueurs, i, j;
+    if (!Array.isArray(js) || js.length < 1 || js.length > 4) throw new Error("Sauvegarde abîmée : joueurs absents ou en nombre invalide");
+    for (i = 0; i < js.length; i++) {
+      j = js[i];
+      if (!j || typeof j !== "object" || j.id !== i || typeof j.prenom !== "string" || !entierEntre(j.niveau, 1, 10) ||
+          !Array.isArray(j.filtres) || (j.rang !== null && !entierEntre(j.rang, 1, 4))) {
+        throw new Error("Sauvegarde abîmée : joueur mal formé");
+      }
+      if (!entierEntre(j.position, 0, plateau.cases.length - 1)) throw new Error("Sauvegarde abîmée : position hors du plateau");
+    }
+    if (PHASES.indexOf(etat.phase) === -1) throw new Error("Sauvegarde abîmée : phase inconnue");
+    if (!entierEntre(etat.tour, 0, 10000)) throw new Error("Sauvegarde abîmée : tour invalide");
+    if (etat.phase === "lancer" && etat.lanceur !== null && !entierEntre(etat.lanceur, 0, js.length - 1)) {
+      throw new Error("Sauvegarde abîmée : lanceur invalide");
+    }
+    if (etat.phase === "effort" && (!Array.isArray(etat.etapes) || !etat.etapes.length || !entierEntre(etat.etape, 0, etat.etapes.length - 1))) {
+      throw new Error("Sauvegarde abîmée : étapes d'effort invalides");
+    }
+  }
+
+  // Si restaurer lève (autre plateau, état abîmé ou d'une autre forme),
+  // l'appelant efface la sauvegarde et revient à l'accueil : une sauvegarde
+  // inutilisable ne doit jamais bloquer le jeu.
+  function restaurer(etat, plateau, ctx) {
+    if (!etat || !plateau || etat.plateau !== plateau.id) throw new Error("Sauvegarde d'un autre plateau");
+    verifierEtat(etat, plateau);
+    var p = JSON.parse(JSON.stringify(etat));
+    p.plateau = plateau;
+    p.ctx = ctx;
+    return p;
+  }
+
   var Regles = {
     creerPartie: creerPartie, demarrer: demarrer, joueurActif: joueurActif, lancer: lancer,
     choisir: choisir, enCourse: enCourse, derniere: derniere, carteDe: carteDe, valider: valider,
     utiliserPiolet: utiliserPiolet, terminer: terminer, classement: classement, continuer: continuer,
-    _nouveauTour: nouveauTour
+    exporter: exporter, restaurer: restaurer, _nouveauTour: nouveauTour
   };
   if (typeof module !== "undefined" && module.exports) module.exports = Regles;
   else global.Regles = Regles;

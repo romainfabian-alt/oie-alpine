@@ -7,6 +7,16 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Oie Alpine">
   <meta name="theme-color" content="#2F4639">
+  <script>
+    // Mode clair ou sombre posé avant le premier dessin (pas d'éclair blanc) ;
+    // src/app.js le tient ensuite à jour (bouton de l'accueil).
+    (function () {
+      var a = "clair";
+      try { if (JSON.parse(localStorage.getItem("oieAlpine.apparence")) === "sombre") a = "sombre"; } catch (e) { /* clair */ }
+      document.documentElement.setAttribute("data-theme", a);
+      if (a === "sombre") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0E2A3B");
+    })();
+  </script>
   <title>L'Oie Alpine</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -30,6 +40,7 @@
   <script src="src/validation.js"></script>
   <script src="src/resolution.js"></script>
   <script src="src/regles.js"></script>
+  <script src="src/sauvegarde.js"></script>
   <script src="src/minuteur.js"></script>
   <script src="src/audio.js"></script>
   <script src="src/veille.js"></script>
