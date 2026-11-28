@@ -118,8 +118,10 @@ prénoms ne restent donc jamais sur l'iPad. Rien n'est transmis.
    au bâton ou à l'échelle ; deux aux steps, aux sangles et aux cordes ;
    trois aux swiss balls. Le suivant reçoit une autre variante, au plus
    2 niveaux plus bas ; la barre prise, le tirage vertical devient un tirage
-   horizontal. Il peut arriver qu'il faille encore se partager le mur, les
-   sangles ou les haltères (les kettlebells les remplacent). Les boutons dépendent du
+   horizontal. Aux niveaux 1 à 5 de l'équilibre, il y a toujours une
+   variante sans mur ni bosu. Il peut arriver qu'il faille encore se
+   partager le mur, les sangles ou les haltères (les kettlebells les
+   remplacent). Les boutons dépendent du
    type de carte : « Fait » pour un exercice classique, « Réussi » / « Raté »
    pour un chamois ou un duel solo contre le chronomètre, un bouton par
    adversaire (pour désigner le gagnant) pour un duel à deux. Le lien Piolet
