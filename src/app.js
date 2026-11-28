@@ -103,7 +103,7 @@
 
   function joueurs(plateau) {
     detruirePartieActive();
-    global.EcranJoueurs.afficher(racine, { plateau: plateau, surRetour: accueil,
+    global.EcranJoueurs.afficher(racine, { plateau: plateau, bib: bib, surRetour: accueil,
       surCommencer: function (liste) { reglesAvantPartie(plateau, liste); } });
   }
 

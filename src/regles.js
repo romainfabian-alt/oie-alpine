@@ -1,6 +1,7 @@
 (function (global) {
   var Res = (typeof require !== "undefined") ? require("./resolution.js") : global.Resolution;
   var F = (typeof require !== "undefined") ? require("./format.js") : global.Format;
+  var R = (typeof require !== "undefined") ? require("./referentiel.js") : global.Referentiel;
 
   function derniere(p) { return p.plateau.cases.length - 1; }
   function enCourse(p) { return p.joueurs.filter(function (j) { return j.rang === null; }); }
@@ -111,11 +112,16 @@
 
   function joueurRes(p, j) { return { niveau: j.niveau, filtres: j.filtres, seul: enCourse(p).length === 1 }; }
 
+  // occupes : le matériel en nombre limité (mur, tabouret, barre, haltères,
+  // bosu, steps…) déjà donné aux autres joueurs de la même étape (tout le
+  // monde fait sa carte en même temps) ; la carte tirée y ajoute le sien
+  // (Resolution.ressources, un élément par exemplaire).
   function carteExercice(p, j, idChaine, type, o) {
     o = o || {};
     var r = Res.resoudre(p.ctx.bib, idChaine, joueurRes(p, j),
-      { alea: p.ctx.alea, typeDosage: o.typeDosage, eviter: j.dernieres[idChaine] });
+      { alea: p.ctx.alea, typeDosage: o.typeDosage, eviter: j.dernieres[idChaine], occupes: o.occupes });
     if (!r.recuperation) j.dernieres[idChaine] = r.variante.nom;
+    if (!r.recuperation && o.occupes) Res.ressources(r.variante).forEach(function (x) { o.occupes.push(x); });
     var c = Res.carte(r, p.ctx.ev, o.multiplicateur || 1);
     c.joueur = j.id; c.type = type; c.valeur = r.recuperation ? null : r.variante.dosage.valeur;
     // Chaîne réellement résolue (après substitution éventuelle par un filtre
@@ -123,6 +129,9 @@
     // la chaîne d'origine de la case, sinon un joueur filtré voit un libellé
     // qui ne correspond pas à l'exercice affiché.
     c.chaine = r.recuperation ? null : r.chaine;
+    // Nom de la variante, pour retrouver son dessin (contenu/dessins.js) : le
+    // titre d'un duel est préfixé (« Duel du chamois : … »).
+    c.variante = r.recuperation ? null : r.variante.nom;
     c.objectif = null; c.issue = null; c.options = null; c.pioletPossible = true;
     c.bonus = o.bonus || 0; c.fait = false; c.piolet = false; c.resultat = null; c.recuperation = r.recuperation;
     return c;
@@ -137,9 +146,9 @@
 
   function duelDef(p, id) { return p.ctx.ev.duels.filter(function (d) { return d.id === id; })[0]; }
 
-  function carteDuel(p, j, def) {
+  function carteDuel(p, j, def, occupes) {
     var tenue = def.format === "tenue";
-    var c = carteExercice(p, j, def.chaine, "duel", { typeDosage: tenue ? "duree" : "reps" });
+    var c = carteExercice(p, j, def.chaine, "duel", { typeDosage: tenue ? "duree" : "reps", occupes: occupes });
     if (c.recuperation) return c;
     c.titre = def.titre + " : " + c.titre;
     if (tenue) { c.dosage = "Tenir le plus longtemps possible"; c.secondes = null; }
@@ -147,9 +156,9 @@
     return c;
   }
 
-  function carteDuelSolo(p, j, idDuel) {
+  function carteDuelSolo(p, j, idDuel, occupes) {
     var def = duelDef(p, idDuel);
-    var c = carteDuel(p, j, def);
+    var c = carteDuel(p, j, def, occupes);
     if (c.recuperation) return c;
     c.issue = "reussite"; c.bonus = 2;
     c.objectif = def.format === "tenue"
@@ -158,7 +167,7 @@
     return c;
   }
 
-  function carteIndividuelle(p, j) {
+  function carteIndividuelle(p, j, occupes) {
     var ev = p.ctx.ev;
     if (j.position === derniere(p)) return carteSimple(j, "sommet", "Au sommet !", "Bravo, tu as terminé l'ascension.", null, true);
     // Reprise de crevasse : le gainage est refait quelle que soit la case où le
@@ -166,19 +175,19 @@
     // a pu le déplacer entre l'atterrissage sur la crevasse et ce tour de reprise
     // (caseDuTour = j.position pour ce tour, cf. nouveauTour, ne désigne alors
     // plus la case crevasse).
-    if (j.passeCrevasse) return carteExercice(p, j, ev.chaineCrevasse, "crevasse");
+    if (j.passeCrevasse) return carteExercice(p, j, ev.chaineCrevasse, "crevasse", { occupes: occupes });
     var c = p.plateau.cases[j.caseDuTour];
-    if (c.type === "exercice") return carteExercice(p, j, c.chaine, "exercice");
+    if (c.type === "exercice") return carteExercice(p, j, c.chaine, "exercice", { occupes: occupes });
     if (c.type === "col") {
-      return carteExercice(p, j, c.chaine, "col", j.choixCol === "difficile" ? { multiplicateur: 1.5, bonus: 3 } : { bonus: 1 });
+      return carteExercice(p, j, c.chaine, "col", j.choixCol === "difficile" ? { multiplicateur: 1.5, bonus: 3, occupes: occupes } : { bonus: 1, occupes: occupes });
     }
-    if (c.type === "crevasse") return carteExercice(p, j, ev.chaineCrevasse, "crevasse");
+    if (c.type === "crevasse") return carteExercice(p, j, ev.chaineCrevasse, "crevasse", { occupes: occupes });
     if (c.type === "chamois") {
-      var k = carteExercice(p, j, ev.chaineChamois, "chamois");
+      var k = carteExercice(p, j, ev.chaineChamois, "chamois", { occupes: occupes });
       if (!k.recuperation) { k.issue = "reussite"; k.bonus = 3; k.objectif = "Défi réussi : avance de 3 cases"; }
       return k;
     }
-    if (c.type === "duel") return carteDuelSolo(p, j, c.duel);
+    if (c.type === "duel") return carteDuelSolo(p, j, c.duel, occupes);
     if (c.type === "refuge") return carteSimple(j, "refuge", ev.refuge.nom, ev.refuge.description, null, true);
     if (c.type === "ravitaillement" || c.type === "bivouac") {
       // bivouac : soit aucun échange n'était possible (cas solo), soit un
@@ -192,11 +201,12 @@
   }
 
   function cartesIndividuelles(p) {
+    var occupes = [];
     return enCourse(p).map(function (j) {
       var d = p.duels.filter(function (x) { return x.initiateur === j.id || x.adversaire === j.id; })[0];
       var duelActif = d && p.joueurs[d.initiateur].position !== derniere(p) && p.joueurs[d.adversaire].position !== derniere(p);
-      if (!duelActif) return carteIndividuelle(p, j);
-      var c = carteDuel(p, j, duelDef(p, d.duel));
+      if (!duelActif) return carteIndividuelle(p, j, occupes);
+      var c = carteDuel(p, j, duelDef(p, d.duel), occupes);
       c.pioletPossible = false;
       if (j.id === d.initiateur) {
         c.issue = "gagnant"; c.options = [d.initiateur, d.adversaire]; c.bonus = 2;
@@ -224,12 +234,15 @@
       return { type: "cordee", titre: "Cordée",
         texte: solo ? "Exercice de cordée : +2 cases une fois fait." : "Tout le monde fait l'exercice ensemble, chacun à son niveau.",
         continue: false,
-        cartes: qui.map(function (j) { return carteExercice(p, j, chaine, "cordee", { bonus: solo ? 2 : 0 }); }) };
+        cartes: (function (occupes) {
+          return qui.map(function (j) { return carteExercice(p, j, chaine, "cordee", { bonus: solo ? 2 : 0, occupes: occupes }); });
+        })([]) };
     }
     var m = ctx.alea.parmi(ctx.ev.meteo);
     var etape = { type: "meteo", titre: m.titre, texte: m.texte, continue: false, cartes: [] };
     if (m.effet.type === "exercice") {
-      etape.cartes = qui.map(function (j) { return carteExercice(p, j, m.effet.chaine, "meteo"); });
+      var occupes = [];
+      etape.cartes = qui.map(function (j) { return carteExercice(p, j, m.effet.chaine, "meteo", { occupes: occupes }); });
       return etape;
     }
     var positions = qui.map(function (j) { return j.position; });
@@ -410,7 +423,7 @@
     if (!Array.isArray(js) || js.length < 1 || js.length > 4) throw new Error("Sauvegarde abîmée : joueurs absents ou en nombre invalide");
     for (i = 0; i < js.length; i++) {
       j = js[i];
-      if (!j || typeof j !== "object" || j.id !== i || typeof j.prenom !== "string" || !entierEntre(j.niveau, 1, 10) ||
+      if (!j || typeof j !== "object" || j.id !== i || typeof j.prenom !== "string" || !entierEntre(j.niveau, 1, R.NIVEAU_MAX) ||
           !Array.isArray(j.filtres) || (j.rang !== null && !entierEntre(j.rang, 1, 4))) {
         throw new Error("Sauvegarde abîmée : joueur mal formé");
       }

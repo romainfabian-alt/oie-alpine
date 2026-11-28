@@ -13,6 +13,10 @@
    26/11/2026) : même rendu qu'avant en clair. */
 :root { --sapin-ombre: #1D2C24; --champ: #FFFFFF; --eteint: #D8D0C3; --creme: #F6EBDD; --cuivre-fonce: #7A5230;
   --montagne: #F2EBDF; --cuivre-eclat: #E3B98F; }
+/* Minuteur visuel (v9) : le mot « Terminé » sur son fond, l'éclat de la
+   carte, l'éclair du départ, la ligne d'échauffement terminée. */
+:root { --signal-fond: #EBCFAE; --signal-mot: var(--sapin); --signal-eclat: var(--cuivre-eclat); --signal-leger: var(--creme);
+  --signal-ligne: #EBCFAE; --signal-mot-ligne: var(--sapin); --signal-numero: var(--cuivre-fonce); }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--ivoire); color: var(--cacao);
   font-family: "Jura", system-ui, sans-serif; font-weight: 500; -webkit-user-select: none; user-select: none; }
@@ -73,6 +77,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .tuile-zone { flex: 1 1 0; min-height: 60px; max-height: 84px; border-radius: var(--rayon); border: 2px solid var(--filet); background: var(--papier); display: flex; align-items: center; gap: 16px;
   padding: 0 18px; font-weight: 600; font-size: 22px; color: var(--sapin); text-align: left; }
 .tuile-zone.choisie { background: var(--sapin); border-color: var(--sapin); color: var(--ivoire); box-shadow: 0 3px 0 var(--sapin-ombre); }
+.tuile-vide { visibility: hidden; }
+/* Zones / Sports (v11, maquette accueil-20-niveaux) : deux boutons au-dessus des tuiles. */
+.bascule { display: flex; flex: none; border: 2px solid var(--sapin); border-radius: var(--rayon); overflow: hidden; margin-bottom: 2px; }
+.bascule button { flex: 1; min-height: 52px; border: 0; background: var(--papier); color: var(--sapin); font-size: 19px; font-weight: 600; }
+.bascule button.choisie { background: var(--sapin); color: var(--ivoire); }
 .accueil-droite { flex: 1; padding: 44px 40px 32px; display: flex; flex-direction: column; min-width: 0; }
 .accueil-titre { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 24px; }
 .accueil-titre .titre-ecran { font-size: 52px; white-space: nowrap; }
@@ -86,25 +95,30 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .bouton-duree b { font-size: 24px; font-weight: 600; }
 .bouton-duree.choisie { background: var(--sapin); border-color: var(--sapin); color: var(--ivoire); box-shadow: 0 3px 0 var(--sapin-ombre); }
 .bouton-duree:active { transform: scale(.97); }
-.phases { flex: 1; margin-top: 26px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; min-height: 0; }
-/* min-width: 0 : sur le petit iPad (1180 px), le matériel tient sur une ligne
-   coupée par « … » ; sans cela, sa largeur élargissait les colonnes et la
-   dernière phase sortait de l'écran à droite. */
-.phase { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
-.phase-titre { font-weight: 600; font-size: 17px; color: var(--sapin); padding-bottom: 8px; border-bottom: 2px solid var(--cuivre); display: flex; flex-direction: column; }
+/* 20 plateaux par zone depuis la v10 (maquette validée par Romain le
+   27/11/2026) : une phase par colonne, une ligne par niveau, les lignes
+   alignées d'une phase à l'autre (6 au plus, le renforcement). La tuile ne
+   montre que le numéro et la durée ; le matériel à sortir est passé sur
+   l'écran des grimpeurs, les pièges sont visibles sur le plateau. */
+.phases { flex: 1; margin-top: 26px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: minmax(0, 1fr); gap: 12px; min-height: 0; }
+/* min-width: 0 : une durée longue ne doit pas élargir sa colonne. */
+.phase { display: grid; grid-template-rows: auto repeat(6, minmax(0, 1fr)); gap: 7px; min-height: 0; min-width: 0; }
+.phase-titre { font-weight: 600; font-size: 17px; color: var(--sapin); padding-bottom: 8px; margin-bottom: 1px; border-bottom: 2px solid var(--cuivre); display: flex; flex-direction: column; }
 .phase-titre span { font-weight: 500; font-size: 14px; color: var(--cacao-doux); margin-top: 2px; }
-.tuile-plateau { flex: 1; position: relative; overflow: hidden; border-radius: var(--rayon); border: 2px solid var(--filet); background: var(--papier);
-  display: flex; flex-direction: column; align-items: flex-start; padding: 10px 16px; text-align: left; min-height: 60px; }
-.tuile-num { font-weight: 500; font-size: 56px; line-height: 1; letter-spacing: -0.02em; color: var(--cacao); }
-.tuile-meta { font-size: 14px; line-height: 1.35; color: var(--cacao-doux); margin-top: 4px; position: relative; z-index: 1;
-  display: flex; flex-direction: column; gap: 5px; }
-.tuile-duree { color: var(--cacao); font-size: 15px; line-height: 1.3; }
+.tuile-plateau { position: relative; overflow: hidden; border-radius: var(--rayon); border: 2px solid var(--filet); background: var(--papier);
+  display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 2px 10px 2px 12px; text-align: left; min-height: 0; }
+.tuile-num { font-weight: 500; font-size: 38px; min-width: 42px; line-height: 1; letter-spacing: -0.02em; color: var(--cacao); position: relative; z-index: 1; }
+.tuile-meta { font-size: 14px; line-height: 1.35; color: var(--cacao-doux); position: relative; z-index: 1;
+  display: flex; flex-direction: column; min-width: 0; }
+.tuile-duree { color: var(--cacao); font-size: 13.5px; line-height: 1.3; white-space: nowrap; }
 .tuile-duree b { font-weight: 600; color: var(--sapin); }
-.tuile-materiel { font-size: 13.5px; line-height: 1.3; }
-.tuile-pieges { font-size: 12.5px; letter-spacing: .02em; }
-.tuile-relief { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 46px; }
+.tuile-relief { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 26px; }
 .tuile-relief polyline { fill: rgba(176, 125, 79, 0.10); stroke: var(--cuivre); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.phase-2 .tuile-num { font-size: 72px; }
+/* Grand iPad (1366 × 1024) : les tuiles sont plus hautes, le texte grandit. */
+@media (min-width: 1300px) {
+  .tuile-num { font-size: 50px; min-width: 56px; }
+  .tuile-duree { font-size: 15.5px; }
+}
 
 /* ---------------------------------------------------------------- vue 2 : joueurs */
 .joueurs { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 20px 24px 0; min-height: 0; }
@@ -270,6 +284,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .carte-reste { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 16px; font-weight: 600; font-size: calc(20px * var(--ech2));
   color: var(--cacao); background: color-mix(in srgb, var(--joueur) 14%, var(--papier)); border-bottom: 1px solid color-mix(in srgb, var(--joueur) 30%, transparent); white-space: nowrap; }
 .carte-reste .picto { flex: none; color: var(--sapin); }
+/* À quatre joueurs sur l'iPad 1180 × 820, « Sommet dans 23 cases » dépassait
+   de 1 à 5 px et perdait son dernier « s » (27/11/2026) : marges resserrées. */
+.cartes-4 .carte-reste { gap: 6px; padding-left: 10px; padding-right: 10px; }
 .carte-niveau { flex: none; font-weight: 600; font-size: calc(18px * var(--ech2)); padding: 4px 12px; border-radius: 20px; background: rgba(255,255,255,.22); white-space: nowrap; }
 /* Corps : tout est à taille fixe sauf la description, seule à se resserrer
    puis à défiler. Le dosage, le nom et les boutons ne cèdent jamais. */
@@ -281,6 +298,43 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .carte-description { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
   font-size: calc(23px * var(--ech2)); line-height: 1.3; margin-top: 10px; }
 .carte-materiel { display: flex; align-items: center; gap: 8px; font-size: calc(20px * var(--ech2)); font-weight: 600; color: var(--cacao-doux); margin-top: 8px; }
+/* Dessins des exercices (27/11/2026) : contenu/dessins.js, généré par
+   outils/generer-dessins.js. Le bonhomme de l'Oie Maison (ses couleurs en
+   clair, blanc neige en sombre), le matériel en cuivre (orange en sombre) ;
+   le grand matériel où l'on se tient (step, bosu, swiss ball) est clair,
+   cerné de cuivre. Liseré de la couleur de la carte. Sur la carte, entre le
+   nom et la description : 76 à 150 px ; la description garde 2 lignes au
+   moins (sur l'iPad 1180 × 820 à 1 joueur, il ne reste qu'environ 160 px pour
+   les deux), puis se resserre et défile comme avant. Validé par Romain sur
+   l'échantillon du 27/11 (maquettes/dessins-echantillon.html).
+   Texte d'abord (choix de Romain du 28/11/2026) : sous un dessin, la
+   description garde toute sa hauteur (flex-shrink 0), c'est le dessin qui
+   cède : de 150 à 76 px, puis plus bas (carte-comble), puis il s'efface
+   (carte-sans-dessin) ; alors seulement la description se resserre et
+   défile, comme sur une carte sans dessin. */
+:root { --dessin: #2F4639; --dessin-loin: #94A59A; --dessin-filet: rgba(58, 46, 34, .22); --dessin-tapis: #E3CDB4; --dessin-ombre: rgba(58, 46, 34, .34);
+  --dessin-materiel: #B07D4F; --dessin-support: #F3E6D6; --dessin-sangle: #7A5230; }
+.dessin { display: block; flex: 1 1 auto; min-width: 0; min-height: 0; width: 100%; height: auto; }
+.dessin-corps, .dessin-loin { stroke: var(--papier); stroke-width: 5.2; stroke-linejoin: round; paint-order: stroke; }
+.dessin-corps { fill: var(--dessin); }
+.dessin-loin { fill: var(--dessin-loin); }
+.dessin-sol { stroke: var(--dessin-filet); stroke-width: 3; stroke-linecap: round; }
+.dessin-tapis { fill: var(--dessin-tapis); }
+.dessin-mur, .dessin-ombre { fill: var(--dessin-filet); }
+g.dessin-ombre { fill: var(--dessin-ombre); }
+.dessin-mur-fond { fill: var(--dessin-filet); opacity: .45; }
+.dessin-objet, .dessin-materiel { fill: var(--dessin-materiel); stroke: var(--papier); stroke-width: 3; paint-order: stroke; }
+.dessin-support { fill: var(--dessin-support); stroke: var(--dessin-materiel); stroke-width: 3; stroke-linejoin: round; }
+.dessin-anse { fill: none; stroke: var(--dessin-materiel); stroke-width: 4; stroke-linecap: round; }
+.dessin-lien { fill: none; stroke: var(--dessin-materiel); stroke-width: 2.6; stroke-linecap: round; }
+.dessin-sangle { fill: none; stroke: var(--dessin-sangle); stroke-width: 3.2; stroke-linecap: round; }
+.dessin-ligne { stroke: var(--dessin-materiel); stroke-width: 2.5; stroke-dasharray: 3 3; }
+.dessin-fleche { fill: none; stroke: var(--dessin-materiel); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.carte-haut > .carte-dessin { flex: 0 1 auto; min-height: 76px; max-height: 150px; display: flex; margin-top: 10px; }
+.carte-haut > .carte-dessin ~ .carte-description { min-height: 2.6em; flex-shrink: 0; }
+.carte-comble .carte-haut > .carte-dessin { min-height: 0; }
+.carte-sans-dessin .carte-haut > .carte-dessin { display: none; }
+.carte-sans-dessin .carte-haut > .carte-dessin ~ .carte-description { min-height: 0; flex-shrink: 1; }
 .carte-bas { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
 .carte-dosage { font-weight: 600; font-size: calc(64px * var(--ech)); line-height: 1; letter-spacing: -0.01em; display: flex; align-items: baseline; gap: 10px; }
 .carte-dosage small { font-size: calc(30px * var(--ech2)); font-weight: 600; }
@@ -381,6 +435,24 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .echauffement-nom { flex: 1; font-size: 25px; font-weight: 600; line-height: 1.25; }
 .echauffement-dose { flex: none; display: flex; align-items: baseline; gap: 8px; font-size: 38px; font-weight: 600; white-space: nowrap; }
 .echauffement-dose small { font-size: 20px; }
+/* Dessin de la ligne (28/11/2026) : cadre fixe entre le numéro et le nom, le dessin s'y loge sans se déformer.
+   Le mot du signal (« Terminé ») le recouvre, comme sur les cartes : la ligne ne grandit pas. */
+.echauffement-dessin { flex: none; position: relative; width: 150px; height: 80px; display: flex; align-items: center; justify-content: center; }
+.echauffement-dessin .dessin { width: 100%; height: 100%; }
+.echauffement-dessin .ligne-signal { position: absolute; top: 0; right: 0; bottom: 0; left: 0; margin: 0; align-items: center; justify-content: center;
+  text-align: center; }
+.signal-fin .echauffement-dessin .ligne-signal, .signal-cote2 .echauffement-dessin .ligne-signal { display: flex; }
+.signal-fin .echauffement-dessin .dessin, .signal-cote2 .echauffement-dessin .dessin { opacity: 0; }
+/* 6 lignes (ski, escalade) : lignes et écarts resserrés pour tenir sur l'iPad 11 pouces (1180 × 820). */
+.echauffement-liste-longue { gap: 8px; }
+.echauffement-liste-longue .echauffement-ligne { min-height: 84px; }
+/* iPad en portrait : marges et dessin réduits, sinon les minuteurs serrent les noms sur 5 à 8 lignes. */
+@media (max-width: 1100px) {
+  .echauffement { padding: 16px 20px; }
+  .echauffement-ligne { padding: 0 18px; gap: 14px; }
+  .echauffement-ligne::before { width: 28px; }
+  .echauffement-dessin { width: 110px; height: 72px; }
+}
 /* Ligne chronométrée : le minuteur des cartes remplace la dose, en couleur sapin. */
 .echauffement-ligne-chrono { --ech2: 0.8; --joueur: var(--sapin); }
 .echauffement-ligne-chrono .minuteur { flex: none; flex-wrap: nowrap; min-height: 0; }
@@ -403,6 +475,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .carte-serree .carte-description { font-size: calc(18px * var(--ech2)); line-height: 1.28; margin-top: 8px; }
 .carte-tres-serree .carte-description { font-size: calc(15px * var(--ech2)); line-height: 1.24; margin-top: 6px; }
 .carte-serree .carte-titre { margin-top: 2px; }
+/* Dernier cran de resserrer() : le titre qui déborde encore (duel au nom long, à 4 joueurs) rapetisse. */
+.carte-titre-serre .carte-titre { font-size: calc(23px * var(--ech)); line-height: 1.08; }
 .carte-serree .carte-materiel { margin-top: 6px; }
 .carte-serree .carte-bas { gap: 6px; padding-top: 6px; }
 .carte-serree .lien-piolet { margin-bottom: -12px; }
@@ -559,9 +633,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .illu-case-corps span { font-size: 17px; }
 }
 
-/* iPad 1180 × 820 : les colonnes de trois plateaux sont trop basses pour
-   quatre lignes. Les pièges (déjà visibles sur le plateau) s'effacent, le
-   matériel tient sur une ligne. */
 /* iPad de 820 px de haut : la marge du haut contre le flou (v8) prend 56 px ;
    le logo et le titre de la colonne de gauche se resserrent pour que
    « Règles du jeu » reste visible en bas. */
@@ -570,6 +641,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .titre-jeu { font-size: 74px; }
   .crete { margin: 12px 0 14px; }
   .accroche { margin-bottom: 20px; }
+  /* v11 : la phrase d'accroche laisse sa place au choix Zones / Sports (maquette). */
+  .ecran-accueil .accroche { display: none; }
 }
 
 /* Plateaux de 45 et 55 min (8 lignes) sur l'iPad de 1180 × 820 : une case fait
@@ -586,10 +659,89 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .coeur-serre .bouton-lancer { min-height: 80px; padding: 0 22px; font-size: 24px; }
 }
 
-@media (max-width: 1299px) {
-  .tuile-pieges { display: none; }
-  .tuile-materiel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .tuile-meta { gap: 3px; max-width: 100%; }
+
+/* ---------------------------------------------------------------- minuteur visuel (v9, 26/11/2026)
+   Repris de l'Oie Maison (choix de Romain du 26/11) : l'iPad est posé à 2 m,
+   le patient en plein effort ; le signal se voit du coin de l'œil sur toute la
+   carte (src/ecran-partie.js pose les classes signal-* sur la carte, ou sur la
+   ligne à l'échauffement). Le bip sonne toujours à la fin de chaque côté.
+   Clair : sapin sur cuivre clair (6,9:1) ; chiffre cuivre sur ivoire (3,3:1,
+   très gros corps). Sombre : bleu nuit sur orange (5:1), voir à la fin.
+   Jamais plus de 3 clignotements par seconde : trois éclats de 700 ms, une
+   impulsion par seconde au décompte. */
+/* Le haut de la carte (type, nom, description, matériel) prend la place que
+   le bas laisse : le mot du signal le recouvre en entier. */
+.carte-corps > .carte-haut { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.carte-haut > * { flex: none; }
+.carte-haut > .carte-description { flex: 0 1 auto; }
+.carte-signal { display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 1; align-items: center; justify-content: center;
+  padding: 0 8px; border-radius: 12px; background: var(--signal-fond); color: var(--signal-mot); text-align: center; white-space: nowrap;
+  pointer-events: none; font-weight: 600; line-height: 1; font-size: calc(56px * var(--ech)); }
+.cartes-4 .carte-signal { font-size: calc(50px * var(--ech)); }
+.ligne-signal { display: none; margin-top: 4px; font-size: 24px; font-weight: 600; line-height: 1.1; color: var(--signal-mot-ligne); }
+.signal-fin .carte-signal, .signal-cote2 .carte-signal { display: flex; }
+/* Ce que le mot recouvre s'efface (opacity : un lecteur d'écran le lit toujours). */
+.signal-fin .carte-haut > :not(.carte-signal), .signal-cote2 .carte-haut > :not(.carte-signal) { opacity: 0; }
+.signal-fin .ligne-signal, .signal-cote2 .ligne-signal { display: block; }
+
+/* Départ : un éclair bref et discret sur le bord. */
+.signal-depart { border-color: var(--cuivre); animation: signal-depart 800ms ease-out 1; }
+@keyframes signal-depart {
+  from { background-color: var(--signal-leger); box-shadow: 0 0 0 0 color-mix(in srgb, var(--cuivre) 80%, transparent); }
+  to { background-color: var(--papier); box-shadow: 0 0 0 12px color-mix(in srgb, var(--cuivre) 0%, transparent); }
+}
+
+/* 3 dernières secondes : le bord et le grand chiffre passent au cuivre ;
+   chaque seconde relance une impulsion (deux noms d'animation qui alternent,
+   signal-pouls-0 et -1). */
+.signal-compte { border-color: var(--cuivre); box-shadow: 0 0 0 4px color-mix(in srgb, var(--cuivre) 60%, transparent); }
+.signal-compte .minuteur-temps { color: var(--cuivre); }
+.signal-pouls-0 { animation: signal-pouls-a 1s ease-out 1; }
+.signal-pouls-1 { animation: signal-pouls-b 1s ease-out 1; }
+.signal-pouls-0 .minuteur-temps { animation: signal-chiffre-a 1s ease-out 1; }
+.signal-pouls-1 .minuteur-temps { animation: signal-chiffre-b 1s ease-out 1; }
+@keyframes signal-pouls-a {
+  from { background-color: var(--signal-leger); box-shadow: 0 0 0 10px color-mix(in srgb, var(--cuivre) 70%, transparent); }
+  to { background-color: var(--papier); box-shadow: 0 0 0 4px color-mix(in srgb, var(--cuivre) 60%, transparent); }
+}
+@keyframes signal-pouls-b {
+  from { background-color: var(--signal-leger); box-shadow: 0 0 0 10px color-mix(in srgb, var(--cuivre) 70%, transparent); }
+  to { background-color: var(--papier); box-shadow: 0 0 0 4px color-mix(in srgb, var(--cuivre) 60%, transparent); }
+}
+@keyframes signal-chiffre-a { from { transform: scale(1.22); } to { transform: scale(1); } }
+@keyframes signal-chiffre-b { from { transform: scale(1.22); } to { transform: scale(1); } }
+
+/* Fin : toute la carte s'illumine trois fois et « Terminé » (ou « Côté 2 »)
+   s'affiche en grand ; la carte reste cernée de cuivre, le mot en place,
+   jusqu'à « Fait » ou au départ suivant. */
+.signal-fin, .signal-cote2 { border-color: var(--cuivre); box-shadow: 0 0 0 5px var(--cuivre); animation: signal-eclat 700ms ease-in-out 3; }
+.signal-fin .carte-signal, .signal-cote2 .carte-signal { animation: signal-eclat-mot 700ms ease-in-out 3; }
+.signal-calme, .signal-calme .carte-signal { animation: none; }
+.echauffement-ligne.signal-fin, .echauffement-ligne.signal-cote2 { background-color: var(--signal-ligne); }
+.echauffement-ligne.signal-fin::before, .echauffement-ligne.signal-cote2::before { color: var(--signal-numero); }
+@keyframes signal-eclat {
+  0%, 100% { background-color: var(--papier); box-shadow: 0 0 0 5px var(--cuivre); }
+  50% { background-color: var(--signal-eclat); box-shadow: 0 0 0 12px color-mix(in srgb, var(--cuivre) 50%, transparent); }
+}
+@keyframes signal-eclat-mot {
+  0%, 100% { background-color: var(--papier); }
+  50% { background-color: var(--signal-eclat); }
+}
+/* Ligne d'échauffement : elle garde son fond de signal pendant les éclats. */
+.echauffement-ligne.signal-fin:not(.signal-calme), .echauffement-ligne.signal-cote2:not(.signal-calme) { animation-name: signal-eclat-ligne; }
+@keyframes signal-eclat-ligne {
+  0%, 100% { background-color: var(--signal-ligne); box-shadow: 0 0 0 5px var(--cuivre); }
+  50% { background-color: var(--signal-eclat); box-shadow: 0 0 0 12px color-mix(in srgb, var(--cuivre) 50%, transparent); }
+}
+
+/* Mouvement réduit : ni éclat ni impulsion. Le signal reste visible par des
+   couleurs fixes (fond, bord cuivre, mot affiché). */
+@media (prefers-reduced-motion: reduce) {
+  .signal-depart, .signal-pouls-0, .signal-pouls-1, .signal-fin, .signal-cote2,
+  .signal-pouls-0 .minuteur-temps, .signal-pouls-1 .minuteur-temps, .signal-fin .carte-signal, .signal-cote2 .carte-signal,
+  .echauffement-ligne.signal-fin:not(.signal-calme), .echauffement-ligne.signal-cote2:not(.signal-calme) { animation: none; }
+  .signal-depart { background-color: var(--signal-leger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--cuivre) 60%, transparent); }
+  .carte.signal-fin, .carte.signal-cote2 { background-color: var(--signal-eclat); }
 }
 
 /* ================================================================ mode sombre aux couleurs du cabinet (v8, 26/11/2026)
@@ -612,6 +764,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    textes qui étaient en vert sapin y passent en blanc neige, les étiquettes
    en gris ; les pictogrammes restent orange. */
 :root[data-theme="sombre"] .tuile-zone,
+:root[data-theme="sombre"] .bascule button,
 :root[data-theme="sombre"] .bouton-duree,
 :root[data-theme="sombre"] .tuile-duree b,
 :root[data-theme="sombre"] .filtre.actif,
@@ -620,6 +773,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 :root[data-theme="sombre"] .etape-bandeau,
 :root[data-theme="sombre"] .illu-titre { color: var(--cacao); }
 :root[data-theme="sombre"] .tuile-zone.choisie,
+:root[data-theme="sombre"] .bascule button.choisie,
 :root[data-theme="sombre"] .bouton-duree.choisie { color: var(--ivoire); }
 :root[data-theme="sombre"] .tuile-zone:not(.choisie) .picto,
 :root[data-theme="sombre"] .etape-bandeau .picto { color: var(--sapin); }
@@ -686,3 +840,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 :root[data-theme="sombre"] .case-sommet .case-lib,
 :root[data-theme="sombre"] .case-sommet .case-alt,
 :root[data-theme="sombre"] .case-sommet .case-num { fill: var(--ivoire); }
+/* Minuteur visuel en sombre : « Terminé » en bleu nuit sur l'orange (5:1) ;
+   la carte s'illumine d'un brun orangé (#49443D : texte neige 9:1, orange
+   3,2:1 pour le numéro de 44 px) ; la ligne terminée de l'échauffement garde
+   ce fond, son mot en blanc neige. */
+:root[data-theme="sombre"] { --dessin: #EEF2F5; --dessin-loin: #7F93A2; --dessin-filet: rgba(246, 248, 250, .24); --dessin-tapis: #2C4A5D;
+  --dessin-ombre: rgba(0, 0, 0, .4); --dessin-materiel: #E07A2F; --dessin-support: #3A3A38; --dessin-sangle: #F2A46F; }
+:root[data-theme="sombre"] { --signal-fond: #E07A2F; --signal-mot: #0E2A3B; --signal-eclat: #49443D; --signal-leger: #353D3F;
+  --signal-ligne: #49443D; --signal-mot-ligne: #F6F8FA; --signal-numero: #E07A2F; }

@@ -1,6 +1,7 @@
 (function (global) {
-  // Écran d'accueil : choix de la zone, de la durée (20, 30, 45 ou 55 min,
-  // depuis la v8) puis du plateau (10 niveaux, groupés par phase). Une partie
+  // Écran d'accueil : choix de la zone ou du sport (bascule Zones / Sports
+  // depuis la v11), de la durée (20, 30, 45 ou 55 min, depuis la v8) puis du
+  // plateau (20 niveaux depuis la v10, groupés par phase). Une partie
   // interrompue est proposée à l'ouverture (Reprendre / Abandonner). Reprend la mise en page de la maquette validée (tâche 11) ;
   // pas de sous-titre ni de phrase d'accroche explicative (écrans opérés par
   // les kinés, décision du 13/09/2026), seule l'accroche sous le titre reste.
@@ -18,7 +19,17 @@
     membre_superieur: '<path d="M1.5,10.8 L1.5,7.8 C1.5,5.6 3,4.6 5,4.6 L6.8,4.6"/><path d="M6.8,4.6 L9.6,2"/>' +
       '<path d="M3.2,6.2 C4.4,5.4 6,5.6 6.8,6.6"/><circle cx="10.1" cy="1.6" r="0.9"/>',
     full_body: '<circle cx="6" cy="1.9" r="1.1"/><line x1="6" y1="3.4" x2="6" y2="7.2"/>' +
-      '<polyline points="2.6,2.6 6,4.6 9.4,2.6"/><polyline points="3.8,11 6,7.2 8.2,11"/>'
+      '<polyline points="2.6,2.6 6,4.6 9.4,2.6"/><polyline points="3.8,11 6,7.2 8.2,11"/>',
+    // Sports (v11) : skieur en position, coureur en montée, grimpeur aux prises.
+    ski_alpin: '<circle cx="8.3" cy="2.6" r="1.1"/><path d="M7.4,3.9 L4.7,6.1 L7,7.3 L5.7,9.4"/>' +
+      '<path d="M6.6,4.6 L8.4,6.2 L10.2,9.9"/><line x1="1" y1="8.4" x2="11" y2="10.8"/>',
+    trail: '<circle cx="7.6" cy="1.8" r="1.1"/><path d="M7.2,3.2 L5.9,6.2 L7.9,7.6 L7.3,10"/>' +
+      '<path d="M5.9,6.2 L4.4,8.2 L2.4,8.6"/><path d="M6.9,4 L8.8,5.3 L9.8,4.2"/><path d="M6.8,4 L4.7,4.8 L4,6.3"/>' +
+      '<line x1="1.2" y1="11.2" x2="10.8" y2="9.6"/>',
+    escalade: '<circle cx="6" cy="3.2" r="1"/><path d="M6,4.4 L5.9,7.2"/><path d="M5.7,4.8 L4.2,3.7 L3.6,1.7"/>' +
+      '<path d="M6.3,4.8 L8.2,5.4 L9.2,3.8"/><path d="M5.9,7.2 L4.3,8.2 L4.5,10.5"/><path d="M5.9,7.2 L7.8,7.9 L8.3,9.5"/>' +
+      '<line x1="2.8" y1="1.2" x2="4.2" y2="1.2"/><line x1="8.8" y1="3.3" x2="10.2" y2="3.3"/>' +
+      '<line x1="7.7" y1="9.9" x2="9.1" y2="9.9"/><line x1="3.8" y1="11" x2="5.2" y2="11"/>'
   };
 
   // Convertit une chaîne de balisage SVG de confiance (icônes de l'app, pas
@@ -64,7 +75,7 @@
   // ses points au pixel près).
   function relief(niveau) {
     var base = [[22, 5.1], [38, 3.2], [62, 9.7], [80, 5.5], [98, 7.4]];
-    var f = 1 + 0.344 * (niveau - 1);
+    var f = 1 + 0.163 * (niveau - 1);   // 20 niveaux : même sommet que l'ancien niveau 10
     var pts = base.map(function (p) { return p[0] + "," + (44 - p[1] * f).toFixed(1); });
     return depuisHTML('<svg class="tuile-relief" viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true">' +
       '<polyline points="0,44 ' + pts.join(" ") + ' 120,44"/></svg>');
@@ -94,9 +105,6 @@
     return ou + " avec " + qui + " : arrêtée " + etat + quand + ".";
   }
 
-  function compte(plateau, type) { return plateau.cases.filter(function (c) { return c.type === type; }).length; }
-  function pluriel(n, mot) { return n + " " + mot + (n > 1 ? "s" : ""); }
-
   // Bouton nu (pas de classe .bouton) : les tuiles de la maquette ont leur
   // propre habillage complet, distinct des boutons tactiles génériques.
   function boutonNu(classe, action, enfants) {
@@ -106,8 +114,12 @@
   function afficher(racine, o) {
     // Une zone est toujours affichée par défaut (la première de la liste) :
     // la maquette valide ne montre jamais l'écran d'accueil sans plateau.
-    var zonesDisponibles = ORDRE_ZONES.filter(function (z) { return R.ZONES_PLATEAU.indexOf(z) !== -1; });
-    var zoneChoisie = zonesDisponibles[0] || null;
+    // La bascule Zones / Sports (v11, maquette accueil-20-niveaux) change la
+    // liste de gauche ; on revient sur les zones à chaque retour à l'accueil.
+    function disponibles(liste) { return liste.filter(function (z) { return R.ZONES_PLATEAU.indexOf(z) !== -1; }); }
+    var LISTES = { zones: disponibles(ORDRE_ZONES), sports: disponibles(R.SPORTS || []) };
+    var vue = "zones";
+    var zoneChoisie = LISTES.zones[0] || null;
     var dureeChoisie = R.DUREES.indexOf(o.duree) !== -1 ? o.duree : R.DUREE_DEFAUT;
     var apparence = o.apparence === "sombre" ? "sombre" : "clair";
 
@@ -142,13 +154,37 @@
       })));
     }
 
+    function bascule() {
+      return UI.el("div", { classe: "bascule", role: "group", "aria-label": "Zones ou sports" },
+        [["zones", "Zones"], ["sports", "Sports"]].map(function (b) {
+          var choisie = b[0] === vue;
+          return UI.el("button", { type: "button", classe: choisie ? "choisie" : "", "aria-pressed": choisie ? "true" : "false",
+            texte: b[1], onclick: function () {
+              if (b[0] === vue) return;
+              vue = b[0];
+              zoneChoisie = LISTES[vue][0] || null;
+              dessiner();
+            } });
+        }));
+    }
+
+    // Les deux listes n'ont pas la même longueur (4 zones, 3 sports) : une
+    // tuile vide garde « Règles du jeu » à la même place d'une vue à l'autre.
+    function tuilesGauche() {
+      var tuiles = LISTES[vue].map(tuileZone);
+      var n = Math.max(LISTES.zones.length, LISTES.sports.length);
+      while (tuiles.length < n) tuiles.push(UI.el("span", { classe: "tuile-zone tuile-vide", "aria-hidden": "true" }));
+      return tuiles;
+    }
+
     function tuileZone(z) {
       return boutonNu("tuile-zone" + (z === zoneChoisie ? " choisie" : ""), function () { zoneChoisie = z; dessiner(); },
         [pictoZone(z), UI.el("span", { texte: R.ZONES[z].libelle })]);
     }
 
     // Ce qui aide le kiné à choisir (retour du 01/10) : la durée estimée,
-    // seul et à quatre, et le matériel à sortir. Les pièges suivent, en petit.
+    // seul et à quatre. Avec 20 plateaux (v10), le matériel à sortir est passé
+    // sur l'écran des grimpeurs, et les pièges se voient sur le plateau.
     function tuilePlateau(p) {
       var E = global.Estimation, d = (global.DUREES || {})[p.id];
       var lignes = [];
@@ -159,9 +195,6 @@
           UI.el("b", { texte: E.texteDuree(E.minutes(d[3], 4)) }), global.document.createTextNode(" à 4")
         ]));
       }
-      if (E && o.bib) lignes.push(UI.el("span", { classe: "tuile-materiel", texte: E.texteMateriel(E.materiel(p, o.bib)) }));
-      lignes.push(UI.el("span", { classe: "tuile-pieges",
-        texte: pluriel(compte(p, "avalanche"), "avalanche") + " · " + pluriel(compte(p, "crevasse"), "crevasse") }));
       var meta = UI.el("span", { classe: "tuile-meta" }, lignes);
       return boutonNu("tuile-plateau", function () { o.surChoix(p); }, [
         UI.el("span", { classe: "tuile-num", texte: String(p.niveau) }), meta, relief(p.niveau)
@@ -190,7 +223,7 @@
           // zone (et non après le <nav>) pour rester collé sous la dernière
           // tuile : les tuiles sont plafonnées en hauteur, et l'espace libre
           // de la colonne doit retomber sous le bouton, pas au-dessus.
-          UI.el("nav", { classe: "zones" }, zonesDisponibles.map(tuileZone).concat([
+          UI.el("nav", { classe: "zones" }, (LISTES.sports.length ? [bascule()] : []).concat(tuilesGauche(), [
             UI.el("div", { classe: "accueil-actions" }, [
               o.surRegles ? boutonNu("lien-regles", o.surRegles,
                 [icoRegles(), global.document.createTextNode("Règles du jeu")]) : null,

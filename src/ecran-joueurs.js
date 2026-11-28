@@ -47,7 +47,7 @@
         niveauVal.appendChild(UI.el("small", { texte: R.phaseDe(j.niveau).libelle }));
       }
       rafraichirNiveau();
-      function regler(delta) { j.niveau = Math.max(1, Math.min(10, j.niveau + delta)); rafraichirNiveau(); }
+      function regler(delta) { j.niveau = Math.max(1, Math.min(R.NIVEAU_MAX, j.niveau + delta)); rafraichirNiveau(); }
 
       var filtres = UI.el("ul", { classe: "filtres" }, Object.keys(R.FILTRES).map(function (f) {
         var actif = j.filtres.indexOf(f) !== -1;
@@ -90,6 +90,13 @@
       ]);
     }
 
+    function materielASortir() {
+      var E = global.Estimation;
+      if (!E || !o.bib) return [];
+      var m = E.materiel(o.plateau, o.bib);
+      return [UI.el("p", { classe: "bandeau-sous bandeau-materiel", texte: m.length ? "À sortir : " + E.texteMateriel(m) : "Sans matériel" })];
+    }
+
     function dessiner() {
       UI.vider(racine);
       var emplacements = [];
@@ -105,7 +112,9 @@
                 " · " + R.phaseDe(o.plateau.niveau).libelle + (o.plateau.duree ? " · " + o.plateau.duree + " min" : "") })
             ])
           ]),
-          UI.el("div", { classe: "bandeau-droite" })
+          // Le matériel à sortir pour ce plateau (v10 : il n'a plus la place
+          // sur les tuiles de l'accueil, 20 plateaux par zone).
+          UI.el("div", { classe: "bandeau-droite" }, materielASortir())
         ]),
         UI.el("main", { classe: "joueurs" }, emplacements),
         UI.el("footer", { classe: "pied", style: "justify-content:flex-end" }, [

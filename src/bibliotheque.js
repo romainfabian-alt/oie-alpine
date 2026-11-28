@@ -17,7 +17,8 @@
     ["chaines-membre-inferieur.js", "CHAINES_MEMBRE_INFERIEUR"],
     ["chaines-tronc.js", "CHAINES_TRONC"],
     ["chaines-membre-superieur.js", "CHAINES_MEMBRE_SUPERIEUR"],
-    ["chaines-complexe.js", "CHAINES_COMPLEXE"]
+    ["chaines-complexe.js", "CHAINES_COMPLEXE"],
+    ["chaines-sports.js", "CHAINES_SPORTS"]
   ];
 
   function defaut() {

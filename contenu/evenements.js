@@ -89,6 +89,31 @@
       "Rotations du buste, bras croisés sur la poitrine : × 10",
       "Cercles d'épaules vers l'arrière : × 10",
       "Squats au poids du corps, amplitude confortable : × 10"
+    ],
+    // Sports (v11) : ceux de l'Oie Maison, sans les lignes au mur (un seul
+    // mur au cabinet, et l'échauffement se fait tous ensemble).
+    ski_alpin: [
+      "Marche sur place en déroulant le pied : 45 s",
+      "Flexions de chevilles, genoux au-dessus des orteils, talons au sol : × 12",
+      "Transferts d'appui latéraux, genoux fléchis au quart de la hauteur : 30 s",
+      "Squats au poids du corps, amplitude confortable : × 10",
+      "Rotations du buste, bras croisés sur la poitrine : × 10",
+      "Position du skieur, genoux fléchis au quart de la hauteur : 20 s"
+    ],
+    trail: [
+      "Marche sur place en déroulant le pied : 45 s",
+      "Rotations de cheville : × 10 / côté",
+      "Montées sur pointes de pieds : × 15",
+      "Montées de genoux sur place : 30 s",
+      "Fentes arrière lentes : × 6 / côté"
+    ],
+    escalade: [
+      "Cercles de poignets et de doigts : × 10",
+      "Cercles d'épaules vers l'arrière : × 10",
+      "Rotations externes, coudes au corps : × 10 / côté",
+      "Glissements des omoplates vers le bas : × 10",
+      "Rotations du buste, bras croisés sur la poitrine : × 10",
+      "Ouverture de hanche debout, genou vers l'extérieur : × 8 / côté"
     ]
   };
 

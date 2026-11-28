@@ -7,35 +7,40 @@ hors ligne, une fois installée.
 
 ### Mise en place
 
-1. Sur l'écran d'accueil (avec le logo du cabinet), choisir la **zone** :
-   Membre inférieur, Tronc, Membre supérieur ou Full body.
+1. Sur l'écran d'accueil (avec le logo du cabinet), choisir entre
+   **Zones** et **Sports** (les deux boutons au-dessus de la liste), puis :
+   - une zone : Membre inférieur, Tronc, Membre supérieur ou Full body ;
+   - ou un sport : Ski alpin, Trail ou Escalade. Sur un plateau de sport,
+     4 cases sur 10 tirent dans les 2 chaînes propres au sport (par exemple
+     « Position du skieur » et « Appuis latéraux » pour le ski), les autres
+     dans 5 chaînes des zones utiles à ce sport (squat, fente, équilibre…).
 2. Choisir la **durée** de la partie, en haut à droite : 20, 30, 45 ou
    55 minutes de jeu en solo, sans l'échauffement. 30 min est proposé la
    toute première fois, puis l'iPad retient le dernier choix.
-3. Choisir le **plateau**, numéroté de 1 à 10. Le numéro correspond à la
-   difficulté : 1 à 3 « Reprise », 4 à 6 « Renforcement », 7 à 8
-   « Réathlétisation », 9 à 10 « Retour au sport ». Chaque plateau va de
+3. Choisir le **plateau**, numéroté de 1 à 20. Le numéro correspond à la
+   difficulté : 1 à 5 « Reprise » (aucun impact), 6 à 11 « Renforcement »,
+   12 à 16 « Réathlétisation », 17 à 20 « Retour au sport ». Chaque plateau va de
    2 100 m (départ) à 3 656 m, la Grande Motte (sommet). Sa longueur dépend
    de la durée : 31 cases pour 20 min, 45 pour 30 min, 68 pour 45 min, 83 pour
    55 min. Les cases spéciales y sont réparties en proportion :
    - à 45 et 55 min, comme sur les anciens plateaux de 72 cases : col,
-     chamois, duel, cordée et météo en double ; 1 avalanche aux niveaux 1 à 3,
-     2 à partir du niveau 4 ; toujours 1 crevasse ; des cases ravitaillement
-     et cordée en plus aux niveaux 7 à 10 ;
+     chamois, duel, cordée et météo en double ; 1 avalanche aux niveaux 1 à 5,
+     2 à partir du niveau 6 ; toujours 1 crevasse ; des cases ravitaillement
+     et cordée en plus aux niveaux 12 à 20 ;
    - à 20 et 30 min, moins de cases spéciales, mais toujours au moins une
      avalanche, une crevasse et une télécabine. Les cases de repos (refuge,
      ravitaillement, bivouac) se font plus rares : à 20 min, il n'y a ni
-     refuge ni bivouac, et un ravitaillement seulement aux niveaux 7 à 10.
+     refuge ni bivouac, et un ravitaillement seulement aux niveaux 12 à 20.
 
    Sur l'écran d'accueil, chaque plateau affiche sa durée estimée (seul et à
-   4 joueurs), le matériel à sortir et, sur le grand iPad, son nombre
-   d'avalanches et de crevasses. La durée part d'une partie chronométrée au
+   4 joueurs) ; le matériel à sortir s'affiche sur l'écran suivant, celui
+   des joueurs. La durée part d'une partie chronométrée au
    cabinet (2,4 min par tour seul) ; à plusieurs, c'est une estimation à
    recaler.
 4. Ajouter de 1 à 4 joueurs. Pour chacun :
    - un prénom (facultatif),
    - une couleur de pion,
-   - un niveau (1 à 10, réglé par défaut sur le niveau du plateau),
+   - un niveau (1 à 20, réglé par défaut sur le niveau du plateau),
    - les filtres de blessure à cocher si besoin : sans saut ni impact, sans
      bras au-dessus de la tête, sans appui sur les genoux, sans flexion
      profonde du genou, sans charge sur le dos.
@@ -48,10 +53,27 @@ Ces écrans de mise en place sont à remplir par le kiné, pas par le patient.
    à la suite. Les règles complètes, en texte (piolet, cases collectives, fin
    de partie), restent consultables à tout moment depuis le bouton « Règles
    du jeu » de l'écran d'accueil, sous les zones.
-6. L'échauffement s'affiche ensuite, guidé selon la zone choisie. Il a lieu
+6. L'échauffement s'affiche ensuite, guidé selon la zone ou le sport choisi. Il a lieu
    une seule fois, tous ensemble, avant le premier lancer de dé. Les
    exercices en secondes ont leur chrono (Démarrer / Pause), avec un bip à la
    fin.
+
+### Le minuteur visuel
+
+Les minuteurs des cartes et de l'échauffement se voient de loin, sans
+regarder les chiffres :
+- au départ, la carte s'éclaire un bref instant ;
+- pendant les 3 dernières secondes, le bord de la carte et le grand chiffre
+  passent au cuivre (à l'orange en sombre) et battent à chaque seconde ;
+- à la fin, la carte s'illumine trois fois et affiche « Terminé » en grand,
+  jusqu'à « Fait » ou au départ suivant. Le bip sonne toujours.
+
+Un exercice « / côté » se fait d'une traite : à la fin du côté 1, « Côté 2 »
+s'affiche un instant et le côté 2 démarre tout seul, avec un bip. Sous le
+temps, « / côté » devient « côté 1 », puis « côté 2 ». « Encore » repart du
+côté 1. Si l'iPad demande de réduire les animations (Réglages >
+Accessibilité > Mouvement), rien ne clignote : la carte reste simplement
+colorée et le mot affiché.
 
 ### Affichage clair ou sombre
 
@@ -86,7 +108,18 @@ prénoms ne restent donc jamais sur l'iPad. Rien n'est transmis.
 2. Les cartes d'exercice s'affichent ensuite, une colonne par joueur, tous
    en même temps. Sous le prénom, chaque carte affiche le nombre de cases
    restantes jusqu'au sommet. Elle indique l'exercice, le matériel, le dosage,
-   la consigne de charge et un minuteur si besoin. Les boutons dépendent du
+   la consigne de charge et un minuteur si besoin. Sous le nom de
+   l'exercice, un dessin le montre (début à gauche, fin à droite) : tous les
+   exercices en ont un, et chaque ligne de l'échauffement aussi. Quand la
+   carte manque de place, le dessin rapetisse, et s'efface s'il devient trop
+   petit pour être lu. Les joueurs ne reçoivent pas plus de matériel qu'il
+   n'y en a au cabinet : un seul au mur, au tabouret, à la barre de
+   traction, aux haltères réglables, au bosu, à la pliobox, au rip trainer,
+   au bâton ou à l'échelle ; deux aux steps, aux sangles et aux cordes ;
+   trois aux swiss balls. Le suivant reçoit une autre variante, au plus
+   2 niveaux plus bas ; la barre prise, le tirage vertical devient un tirage
+   horizontal. Il peut arriver qu'il faille encore se partager le mur, les
+   sangles ou les haltères (les kettlebells les remplacent). Les boutons dépendent du
    type de carte : « Fait » pour un exercice classique, « Réussi » / « Raté »
    pour un chamois ou un duel solo contre le chronomètre, un bouton par
    adversaire (pour désigner le gagnant) pour un duel à deux. Le lien Piolet
@@ -213,6 +246,9 @@ d'erreur.
       cas : Réglages > Luminosité et affichage > Verrouillage automatique :
       Jamais.
 - [ ] Le bip de fin de minuteur s'entend bien dans la salle.
+- [ ] Minuteur visuel : posé à 2 m, on voit sans lire les chiffres la fin
+      qui approche (3 dernières secondes) et « Terminé ». Un exercice
+      « / côté » enchaîne seul le côté 2 (« Côté 2 » à l'écran, bip).
 - [ ] Une partie solo réelle de chaque durée (20, 30, 45 et 55 min),
       chronométrée : le podium affiche le temps de jeu. Noter les durées
       obtenues : elles servent à recaler la longueur des plateaux si besoin.
@@ -226,8 +262,10 @@ d'erreur.
 - [ ] Affichage sombre : toucher la lune sur l'accueil, jouer quelques
       tours. Les cartes se lisent toujours à 2 mètres, les cases du plateau
       se distinguent, et le choix est retenu à la réouverture de l'app.
-- [ ] Pour une partie à 4 joueurs, le matériel du cabinet suffit (haltères,
-      kettlebells, élastiques, steps, tapis, en nombre suffisant).
+- [ ] Pour une partie à 4 joueurs, le matériel du cabinet suffit : jamais
+      deux joueurs à la barre, à la pliobox ou au bosu en même temps, au
+      plus deux aux steps et aux sangles (rares partages restants : mur,
+      sangles, haltères).
 - [ ] Un patient avec le filtre « sans saut » ne reçoit jamais de saut, même
       sur un plateau de niveau 9.
 - [ ] Le logo du cabinet s'affiche bien sur l'écran d'accueil.

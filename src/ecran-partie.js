@@ -14,6 +14,24 @@
   var JAUNE = "#E0A526";
   var ROULE_MS = 640;                 // durée du roulé du dé, cf. « de-roule » en CSS
   var CIRCONFERENCE = 138.2;          // anneau du minuteur : 2 × π × 22
+  // Minuteur visuel (v9, repris de l'Oie Maison, choix de Romain du 26/11/2026).
+  // Le patient est en plein effort, l'iPad posé à 2 m : le signal se voit du
+  // coin de l'œil, sur toute la carte (ou la ligne, à l'échauffement).
+  //   signal-depart : un éclair bref au départ (« Démarrer », « Reprendre », « Encore ») ;
+  //   signal-compte : les 3 dernières secondes, une impulsion par seconde
+  //                   (signal-pouls-0 / -1 alternent pour la relancer), chiffre cuivre ;
+  //   signal-fin    : la carte s'illumine trois fois et affiche « Terminé »
+  //                   jusqu'à « Fait » ou au départ suivant ;
+  //   signal-cote2  : fin du côté 1 d'un exercice « / côté » : « Côté 2 »
+  //                   s'affiche un instant, le côté 2 est déjà lancé.
+  // signal-calme dit que les éclats sont finis (la carte reste allumée, sans
+  // bouger : un redessin ne les rejoue pas). Tout est daté avec l'horloge du
+  // minuteur et suit le tic de 200 ms, sans minuterie en plus. Le bip sonne à
+  // la fin de chaque côté.
+  var DUREE_DEPART = 900;             // ms : l'éclair du départ (style.css : 800 ms)
+  var DUREE_ECLATS = 2100;            // ms : trois éclats de 700 ms (style.css, signal-eclat)
+  var DUREE_COTE2 = 2400;             // ms : « Côté 2 » reste affiché, puis le décompte reprend la place
+  var MOT_FIN = "Terminé", MOT_COTE2 = "Côté 2";
   var VERROU_MS = 500;                // un double appui ne déclenche qu'une action
 
   // ------------------------------------------------------------ aides pures (testées sous Node)
@@ -130,7 +148,7 @@
     // Hasard de l'affichage seulement : surtout pas celui du moteur, qui
     // tire les exercices et ne doit pas dépendre de ce qui est animé.
     var aleaEcran = A.creer(Date.now() % 4294967296);
-    var minuteurs = [];               // { carte, m, bipe } : survivent aux redessins de l'étape
+    var minuteurs = [];               // { carte, m, cote, signal... } : survivent aux redessins de l'étape
     // Chrono de la partie, affiché au podium (cf. Estimation.chronoPartie).
     if (!p.chrono) p.chrono = { debut: Date.now() };
 
@@ -334,22 +352,33 @@
     }
 
     function ecranEchauffement() {
+      oublierAffichage();
       var lignes = (p.ctx.ev.echauffements[p.plateau.zone] || []).map(function (l, i) {
         var k = l.lastIndexOf(" : ");
         var nom = k === -1 ? l : l.slice(0, k), dose = k === -1 ? "" : l.slice(k + 3), m = morceauxDosage(dose);
         var chrono = chronoEchauffement(i, dose);
-        return UI.el("li", { classe: "echauffement-ligne" + (chrono ? " echauffement-ligne-chrono" : "") }, [
-          UI.el("span", { classe: "echauffement-nom", texte: nom }),
+        // Le mot du signal (« Terminé ») recouvre le dessin de la ligne, comme
+        // sur les cartes (la ligne garde sa hauteur) ; sans dessin, il s'écrit
+        // sous le nom. La ligne entière porte les classes du signal.
+        var mot = chrono ? UI.el("span", { classe: "ligne-signal", "aria-hidden": "true" }) : null;
+        var dessin = dessinEchauffement(l);
+        if (dessin && mot) dessin.appendChild(mot);
+        var ligne = UI.el("li", { classe: "echauffement-ligne" + (chrono ? " echauffement-ligne-chrono" : "") }, [
+          dessin,
+          UI.el("span", { classe: "echauffement-nom", texte: nom }, [dessin ? null : mot]),
           chrono ? blocMinuteur(chrono)
             : dose ? UI.el("span", { classe: "echauffement-dose" }, [doc.createTextNode(m.valeur), m.cote ? UI.el("small", { texte: m.cote }) : null]) : null
         ]);
+        if (chrono) accrocherSignal(chrono, ligne, mot);
+        return ligne;
       });
       var ecran = UI.el("section", { classe: "ecran ecran-echauffement" }, [
         bandeau([
           UI.el("h2", { classe: "titre-ecran", texte: "Échauffement" }),
           UI.el("p", { classe: "bandeau-sous bandeau-sous-ligne", texte: "Tous ensemble, avant le premier lancer" })
         ], [UI.el("p", { classe: "bandeau-sous", texte: sousPlateau() }), boutonSon(), boutonQuitter()]),
-        UI.el("main", { classe: "echauffement" }, [UI.el("ol", { classe: "echauffement-liste" }, lignes)]),
+        // 6 lignes (ski, escalade) : la liste se resserre pour tenir sur l'iPad 11 pouces.
+        UI.el("main", { classe: "echauffement" }, [UI.el("ol", { classe: "echauffement-liste" + (lignes.length > 5 ? " echauffement-liste-longue" : "") }, lignes)]),
         UI.el("footer", { classe: "pied" }, [
           UI.el("div", { classe: "echauffement-joueurs" }, p.joueurs.map(function (j) {
             return UI.el("span", { classe: "echauffement-joueur" }, [pastille(j, 24), UI.el("b", { texte: j.prenom })]);
@@ -723,12 +752,68 @@
 
     // ---------------------------------------------------------- effort
 
+    // Un minuteur par carte. Une carte en durée « / côté » se fait des deux
+    // côtés : le minuteur enchaîne le côté 1, puis le côté 2 (cote, cotes).
     function minuteurDe(c) {
       for (var i = 0; i < minuteurs.length; i++) if (minuteurs[i].carte === c) return minuteurs[i];
-      var e = { carte: c, m: global.Minuteur.creer(c.secondes), bipe: false };
+      var e = { carte: c, m: global.Minuteur.creer(c.secondes), precedent: c.secondes, cote: 1, cotes: c.unilateral ? 2 : 1, maj: null,
+        signal: null, signalDepuis: 0, pouls: 0,     // l'état du signal et son heure
+        carteDom: null, motDom: null };              // la carte (ou la ligne) affichée et son mot, refaits à chaque redessin
       minuteurs.push(e);
       return e;
     }
+
+    // ---- le signal visuel
+    function classesSignal(e, t) {
+      var s = e.signal;
+      if (!s) return "";
+      if (s === "compte") return " signal-compte signal-pouls-" + e.pouls;
+      return " signal-" + s + (s !== "depart" && t - e.signalDepuis >= DUREE_ECLATS ? " signal-calme" : "");
+    }
+
+    // Pose l'état du signal sur la carte (ou la ligne) affichée. Appelée à
+    // chaque tic : elle ne touche au DOM que si quelque chose a changé, et
+    // garde les autres classes de la carte (carte-serree, cf. resserrer()).
+    function afficherSignal(e, t) {
+      try {
+        var n = e.carteDom;
+        if (!n) return;
+        var classes = n.className.replace(/(^|\s)signal-\S+/g, "") + classesSignal(e, t);
+        if (n.className !== classes) n.className = classes;
+        if (e.motDom) {
+          var mot = e.signal === "fin" ? MOT_FIN : e.signal === "cote2" ? MOT_COTE2 : "";
+          if (e.motDom.textContent !== mot) e.motDom.textContent = mot;
+        }
+      } catch (err) { if (global.console) global.console.error(err); }
+    }
+
+    // Un nouveau signal : « depart », « compte », « fin » ou « cote2 ».
+    function signaler(e, nom, t) {
+      e.signal = nom; e.signalDepuis = t;
+      if (nom === "compte") e.pouls = 1 - e.pouls;
+      afficherSignal(e, t);
+    }
+
+    // Ce qui s'éteint tout seul : l'éclair du départ, « Côté 2 », le décompte
+    // d'un minuteur arrêté ou hors des 3 dernières secondes, et « Terminé »
+    // dès que le minuteur repart.
+    function eteindreSignal(e, t, reste) {
+      var s = e.signal;
+      if ((s === "depart" && t - e.signalDepuis >= DUREE_DEPART) || (s === "cote2" && t - e.signalDepuis >= DUREE_COTE2) ||
+        (s === "compte" && !(e.m.enMarche && reste >= 1 && reste <= 3)) || (s === "fin" && (e.m.enMarche || reste > 0))) e.signal = null;
+    }
+
+    // La carte (ou la ligne d'échauffement) vient d'être dessinée : le signal
+    // en cours s'y pose aussitôt (un redessin pendant « Terminé » le garde).
+    function accrocherSignal(c, noeud, mot) {
+      var e = minuteurDe(c);
+      e.carteDom = noeud; e.motDom = mot;
+      afficherSignal(e, Date.now());
+    }
+
+    // Avant de redessiner un écran : plus aucun minuteur ne pointe vers les
+    // cartes de l'écran précédent.
+    function oublierAffichage() { minuteurs.forEach(function (x) { x.carteDom = null; x.motDom = null; }); }
 
     // `principal` : le minuteur tient lieu de dosage (« 20 s » ne s'affiche plus
     // deux fois, retour du 01/10) ; il prend alors la taille du dosage et
@@ -744,25 +829,46 @@
       // laissent la place et gardent l'anneau.
       var classeBloc = "minuteur" + (F.duree(c.secondes).length > 6 ? " minuteur-long" : "") +
         (principal ? " minuteur-principal" : "");
-      var bloc = UI.el("div", { classe: classeBloc }, [anneau, temps,
-        principal && cote ? UI.el("small", { classe: "minuteur-cote", texte: cote }) : null]);
+      // « / côté » au repos ; « côté 1 », puis « côté 2 » une fois lancé.
+      var etiquette = principal && cote ? UI.el("small", { classe: "minuteur-cote", texte: cote }) : null;
+      var bloc = UI.el("div", { classe: classeBloc }, [anneau, temps, etiquette]);
       var bouton = UI.bouton("", function () {
         son.debloquer();
         var t = Date.now();
-        if (e.m.enMarche) e.m.pause(t); else { e.m.demarrer(t); e.bipe = false; }
+        if (e.m.enMarche) { e.m.pause(t); e.signal = null; }
+        else {
+          if (e.m.fini(t)) e.cote = 1;                 // « Encore » : on repart du premier côté
+          e.m.demarrer(t); e.precedent = e.m.restant(t); signaler(e, "depart", t);
+        }
         e.maj();
       }, "bouton-minuteur");
       bloc.appendChild(bouton);
       e.maj = function () {
         var t = Date.now(), reste = e.m.restant(t);
-        if (reste === 0 && e.m.enMarche) {
-          e.m.pause(t);
-          if (!e.bipe) { e.bipe = true; son.bip(); }
+        if (e.m.enMarche) {
+          var signal = global.Minuteur.aSignaler(e.precedent, reste);
+          if (signal === "court") signaler(e, "compte", t);
+          e.precedent = reste;
+          if (reste === 0) {
+            var autreCote = e.cote < e.cotes;
+            if (autreCote) {                           // côté suivant : durée pleine, il part aussitôt
+              e.cote++;
+              e.m.demarrer(t); e.precedent = e.m.restant(t); reste = e.precedent;
+            } else e.m.pause(t);
+            if (signal === "fin") { signaler(e, autreCote ? "cote2" : "fin", t); son.bip(); }
+          }
         }
+        eteindreSignal(e, t, reste);
+        afficherSignal(e, t);
+        var termine = !e.m.enMarche && reste === 0;
         temps.textContent = insecable(F.duree(reste));
         anneau.lastChild.setAttribute("stroke-dasharray", (CIRCONFERENCE * reste / c.secondes).toFixed(1) + " " + CIRCONFERENCE);
         bloc.className = classeBloc + (e.m.enMarche ? " en-cours" : "");
-        bouton.textContent = e.m.enMarche ? "Pause" : reste === 0 ? "Encore" : reste === c.secondes ? "Démarrer" : "Reprendre";
+        bouton.textContent = e.m.enMarche ? "Pause" : termine ? "Encore" : (reste === c.secondes && e.cote === 1) ? "Démarrer" : "Reprendre";
+        if (etiquette && e.cotes > 1) {
+          var lance = !termine && (e.m.enMarche || reste < c.secondes || e.cote > 1);
+          etiquette.textContent = lance ? "côté\u00a0" + e.cote : cote;
+        }
       };
       e.maj();
       return bloc;
@@ -825,6 +931,34 @@
       return n <= 0 ? "Au sommet" : "Sommet dans " + n + (n === 1 ? " case" : " cases");
     }
 
+    // Le dessin validé de l'exercice (contenu/dessins.js, généré par
+    // outils/generer-dessins.js), entre le nom et la description comme dans
+    // l'Oie Maison. Le cadre prend les proportions du dessin (style.css le
+    // borne en hauteur). Sans dessin (récupération, exercice pas encore
+    // dessiné), la carte reste en texte.
+    function dessinCarte(c) {
+      var D = global.DESSINS, nom = c.variante || c.titre;
+      var k = D && D.variantes && c.chaine ? D.variantes[c.chaine + "|" + nom] : undefined;
+      if (k === undefined || !D.figures[k]) return null;
+      var vb = /viewBox='[-\d.]+ [-\d.]+ ([\d.]+) ([\d.]+)'/.exec(D.figures[k]);
+      var cadre = UI.el("div", vb ? { classe: "carte-dessin", "aria-hidden": "true", style: "aspect-ratio: " + vb[1] + " / " + vb[2] }
+        : { classe: "carte-dessin", "aria-hidden": "true" });
+      cadre.innerHTML = D.figures[k];
+      return cadre;
+    }
+
+    // Le dessin d'une ligne d'échauffement (table « echauffement » de
+    // contenu/dessins.js, clé : le texte exact de la ligne), entre le numéro
+    // et le nom, dans un cadre de taille fixe : les noms restent alignés et
+    // la ligne garde sa hauteur. Sans dessin, la ligne reste en texte.
+    function dessinEchauffement(l) {
+      var D = global.DESSINS, k = D && D.echauffement ? D.echauffement[l] : undefined;
+      if (k === undefined || !D.figures[k]) return null;
+      var cadre = UI.el("span", { classe: "echauffement-dessin", "aria-hidden": "true" });
+      cadre.innerHTML = D.figures[k];
+      return cadre;
+    }
+
     function carte(c) {
       var j = p.joueurs[c.joueur], m = morceauxDosage(c.dosage), type = libelleType(p, c);
       var icone = RP.ICONES[c.type] && c.type !== "exercice" && !c.recuperation ? picto(RP.ICONES[c.type], 18) : UI.el("span", { classe: "puce-exo" });
@@ -841,20 +975,30 @@
         enCours && objectif(c) ? UI.el("p", { classe: "carte-objectif", texte: insecable(objectif(c)) }) : null,
         actions(c, j)
       ];
-      return UI.el("article", { classe: "carte" + (c.fait ? " faite" : ""), style: styleJoueur(j) }, [
+      // Le mot du signal (« Terminé », « Côté 2 ») se pose en travers du haut
+      // de la carte (type, nom, description, matériel), jamais sur le bas
+      // (dosage, minuteur, « Fait »). Masqué aux lecteurs d'écran.
+      var mot = enCours && c.secondes ? UI.el("p", { classe: "carte-signal", "aria-hidden": "true" }) : null;
+      var article = UI.el("article", { classe: "carte" + (c.fait ? " faite" : ""), style: styleJoueur(j) }, [
         UI.el("header", { classe: "carte-entete" }, [
           UI.el("span", { classe: "carte-prenom", texte: j.prenom }),
           UI.el("span", { classe: "carte-niveau", texte: "Niveau " + j.niveau })
         ]),
         UI.el("p", { classe: "carte-reste" }, [picto(RP.ICONES.sommet, 20), doc.createTextNode(insecable(texteReste(j)))]),
         UI.el("div", { classe: "carte-corps" }, [
-          type ? UI.el("p", { classe: "carte-type" }, [icone, doc.createTextNode(type)]) : null,
-          UI.el("h3", { classe: "carte-titre", texte: c.titre }),
-          UI.el("p", { classe: "carte-description", texte: insecable(c.description) }),
-          c.materiel ? UI.el("p", { classe: "carte-materiel" }, [picto(ICO.materiel, 18), doc.createTextNode(c.materiel)]) : null,
+          UI.el("div", { classe: "carte-haut" }, [
+            type ? UI.el("p", { classe: "carte-type" }, [icone, doc.createTextNode(type)]) : null,
+            UI.el("h3", { classe: "carte-titre", texte: c.titre }),
+            c.recuperation ? null : dessinCarte(c),
+            UI.el("p", { classe: "carte-description", texte: insecable(c.description) }),
+            c.materiel ? UI.el("p", { classe: "carte-materiel" }, [picto(ICO.materiel, 18), doc.createTextNode(c.materiel)]) : null,
+            mot
+          ]),
           UI.el("div", { classe: "carte-bas" }, bas)
         ])
       ]);
+      if (mot) accrocherSignal(c, article, mot);
+      return article;
     }
 
     function ecranEffort() {
@@ -863,6 +1007,7 @@
       var droite = [boutonSon(), boutonTerminer()];
       // Les cartes déjà validées d'une autre étape n'ont plus de minuteur.
       minuteurs = minuteurs.filter(function (x) { return !x.carte.fait && e.cartes.indexOf(x.carte) !== -1; });
+      oublierAffichage();
 
       // Une cordée ou une météo remplace l'effort individuel de tout le monde :
       // un col, un duel ou un chamois déjà atterri ce tour perd son choix et
@@ -974,16 +1119,53 @@
     // si elle déborde encore une fois resserrée, elle défile dans la carte.
     // Deux crans depuis le 01/10 : la description a grandi (24 px de base), elle
     // revient d'abord à son ancienne taille, puis à la plus petite.
+    // Avec un dessin (27/11/2026), c'est parfois le haut entier de la carte qui
+    // déborde alors que la description tient : même remède, puis deux crans
+    // de plus. carte-comble : le dessin passe sous ses 76 px (la description
+    // garde ses 2 lignes). carte-sans-dessin : le dessin s'efface et la carte
+    // redevient celle d'avant les dessins ; de même pour un dessin écrasé sous
+    // 48 px, qui ne se lirait plus à 2 m.
+    // Texte d'abord (choix de Romain du 28/11/2026) : sous un dessin, la
+    // description garde toute sa hauteur (style.css), c'est le dessin qui cède.
+    // Une description trop longue fait donc déborder le haut entier, ce qui
+    // déclenche les crans dans l'ordre : description resserrée (deux crans),
+    // dessin sous 76 px, dessin effacé. La description ne défile qu'après,
+    // comme sur une carte sans dessin.
     function resserrer() {
       [].forEach.call(racine.querySelectorAll(".carte"), function (a) {
-        if (a.className.indexOf("carte-tres-serree") !== -1) return;
-        var d = a.querySelector(".carte-description");
-        if (!d || d.scrollHeight <= d.clientHeight + 1) return;
-        if (a.className.indexOf("carte-serree") === -1) {
-          a.className += " carte-serree";
-          if (d.scrollHeight <= d.clientHeight + 1) return;
+        var d = a.querySelector(".carte-description"), h = a.querySelector(".carte-haut"), g = a.querySelector(".carte-dessin");
+        function hautDeborde() { return h && h.scrollHeight > h.clientHeight + 1; }
+        function deborde() { return (d && d.scrollHeight > d.clientHeight + 1) || hautDeborde(); }
+        ["carte-serree", "carte-tres-serree"].forEach(function (cran) { if (deborde()) a.classList.add(cran); });
+        if (g) {
+          ["carte-comble", "carte-sans-dessin"].forEach(function (cran) { if (hautDeborde()) a.classList.add(cran); });
+          if (g.getBoundingClientRect().height < 48) a.classList.add("carte-sans-dessin");
+          // Dessin effacé : la carte redevient celle d'avant les dessins, la
+          // description reprend la plus grande taille qui tient (les crans de la
+          // description avaient été pris quand le dessin occupait encore sa place).
+          if (a.classList.contains("carte-sans-dessin")) {
+            var crans = ["carte-tres-serree", "carte-serree"];
+            for (var i = 0; i < crans.length; i++) {
+              if (!a.classList.contains(crans[i])) continue;
+              a.classList.remove(crans[i]);
+              if (deborde()) { a.classList.add(crans[i]); break; }
+            }
+          }
         }
-        a.className += " carte-tres-serree";
+        // Dernier cran (recette du 28/11/2026) : un titre de duel long, à 4
+        // joueurs (« Duel de mollets : Montée sur pointe en fente lestée »),
+        // passait encore sur le dosage une fois tout le reste resserré, ou ne
+        // laissait à la consigne qu'une ligne coupée. Le titre rapetisse alors
+        // (texte d'abord : la consigne passe avant la taille du titre), puis la
+        // description reprend la plus grande taille qui tient. Les cartes qui
+        // tiennent ne changent pas.
+        if (!deborde()) return;
+        a.classList.add("carte-titre-serre");
+        ["carte-tres-serree", "carte-serree"].forEach(function (cran) {
+          if (!a.classList.contains(cran) || (cran === "carte-serree" && a.classList.contains("carte-tres-serree"))) return;
+          a.classList.remove(cran);
+          if (deborde()) a.classList.add(cran);
+        });
       });
     }
 

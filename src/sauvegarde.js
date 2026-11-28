@@ -17,7 +17,7 @@
   // anciens plateaux ne correspondrait plus aux cases), ou quand la forme de
   // l'état d'une partie change. Une sauvegarde d'une autre version est ignorée
   // et effacée : on repart d'une partie neuve, sans blocage.
-  var VERSION = 1;
+  var VERSION = 2;   // 2 : plateaux à 20 niveaux (v10, 27/11/2026)
   var DELAI_REPRISE_MS = 2 * 60 * 60 * 1000;   // 2 h après la dernière action
 
   function creer(stockage) {

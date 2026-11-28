@@ -61,7 +61,7 @@
       if (!R.zoneDeChaine(exclue[f])) e.push(c.id + " : substitut inconnu « " + exclue[f] + " »");
       if (exclue[f] === c.id) e.push(c.id + " : une chaîne ne peut pas se substituer à elle-même");
     });
-    for (var n = 1; n <= 10; n++) {
+    for (var n = 1; n <= R.NIVEAU_MAX; n++) {
       var liste = (c.niveaux || {})[String(n)];
       if (!Array.isArray(liste) || liste.length < 1 || liste.length > 3) {
         e.push(c.id + " niveau " + n + " : 1 à 3 variantes attendues");
@@ -75,7 +75,7 @@
     Object.keys(R.FILTRES).forEach(function (f) {
       if (exclue[f]) return;
       var trouve = false;
-      for (var niv = 1; niv <= 10; niv++) {
+      for (var niv = 1; niv <= R.NIVEAU_MAX; niv++) {
         trouve = trouve || c.niveaux[String(niv)].some(function (v) { return v.incompatible.indexOf(f) === -1; });
         if (!trouve) { e.push(c.id + " niveau " + niv + " : aucune variante compatible " + f + " à ce niveau ou en dessous"); break; }
       }
@@ -154,7 +154,7 @@
     var e = [], cases = pl.cases || [], fin = cases.length - 1;
     var ou = "plateau « " + pl.id + " »";
     if (R.ZONES_PLATEAU.indexOf(pl.zone) === -1) e.push(ou + " : zone inconnue");
-    if (!(pl.niveau >= 1 && pl.niveau <= 10)) e.push(ou + " : niveau hors 1-10");
+    if (!(pl.niveau >= 1 && pl.niveau <= R.NIVEAU_MAX)) e.push(ou + " : niveau hors 1-" + R.NIVEAU_MAX);
     if (R.DUREES.indexOf(pl.duree) === -1) e.push(ou + " : durée inconnue");
     if (cases.length < 10) return e.concat([ou + " : trop court"]);
     if (cases[0].type !== "depart") e.push(ou + " : la première case doit être le départ");
