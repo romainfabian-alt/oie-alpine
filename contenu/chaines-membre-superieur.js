@@ -38,7 +38,7 @@
               v("Pompes genoux tempo", "Genoux au sol, descendre la poitrine en 3 s puis pousser, coudes à 45° du buste, bassin dans l'alignement.", ["tapis_sol"], reps(10), { incompatible: SGS })],
         "4": [v("Pompes au mur, pieds éloignés, tempo", "Pieds nus à deux grands pas du mur, sur un sol non glissant, descendre la poitrine en 3 s, marquer 1 s, pousser, coudes à 45° du buste, corps gainé sans cambrer.", ["aucun"], reps(10)),
               v("Pompes, descente de 10 cm", "En planche bras tendus, mains sous les épaules, plier les coudes pour descendre de 10 cm seulement, pousser, corps aligné des talons à la tête.", ["tapis_sol"], reps(6))],
-        "5": [v("Pompes mains sur le step haut", "Mains sur le step réglé haut, corps gainé, descendre la poitrine vers le step puis pousser, coudes à 45°.", ["step"], reps(12)),
+        "5": [v("Pompes mains sur le step haut", "Mains sur les deux steps empilés, corps gainé, descendre la poitrine vers les steps puis pousser, coudes à 45°.", ["step"], reps(12)),
               v("Pompes genoux amplitude", "Genoux au sol, descendre jusqu'à effleurer le sol de la poitrine puis pousser, corps aligné, sans cambrer.", ["tapis_sol"], reps(12), { incompatible: SGS })],
         "6": [v("Pompes sur le step", "Mains sur le step réglé bas, corps gainé des talons à la tête, descendre la poitrine puis pousser, coudes à 45°.", ["step"], reps(12)),
               v("Pompes mains écartées sur step", "Mains sur le step, écartées d'une main et demie, descendre la poitrine puis pousser, bassin dans l'alignement.", ["step"], reps(12))],
@@ -209,11 +209,11 @@
     {
       id: "coiffe_scapula", nom: "Coiffe et scapula", zone: "membre_superieur", exclueParFiltre: {},
       niveaux: {
-        "1": [v("Rotation externe coude au corps", "Élastique fixé devant à hauteur de coude, coude collé au buste à 90°, ouvrir l'avant-bras vers l'extérieur puis revenir en 3 s.", ["elastiques"], reps(15), { unilateral: true }),
+        "1": [v("Rotation externe coude au corps", "Élastique fixé du côté opposé à hauteur de coude, coude collé au buste à 90°, ouvrir l'avant-bras vers l'extérieur puis revenir en 3 s.", ["elastiques"], reps(15), { unilateral: true }),
               v("Y-T-W sur swiss ball", "Ventre sur le swiss ball, enchaîner les bras en Y, en T puis en W en serrant les omoplates, pouces vers le plafond.", ["swiss_ball"], reps(10))],
         "2": [v("Rotation externe allongé sur le côté", "Allongé sur le côté, coude du dessus collé au corps plié à 90°, main sur le ventre, tourner l'épaule pour lever la main vers le plafond en 2 s, redescendre en 3 s.", ["tapis_sol"], reps(10), { unilateral: true }),
               v("Pompes scapulaires au mur", "Face au mur, bras tendus, mains à hauteur d'épaules, laisser la poitrine avancer en rapprochant les omoplates, puis repousser le mur en les écartant, coudes tendus.", ["aucun"], reps(10))],
-        "3": [v("Rotation externe lente", "Élastique fixé devant, coude au corps à 90°, ouvrir en 2 s, tenir 2 s, revenir en 3 s, épaule basse.", ["elastiques"], reps(12), { unilateral: true }),
+        "3": [v("Rotation externe lente", "Élastique fixé du côté opposé, coude au corps à 90°, ouvrir en 2 s, tenir 2 s, revenir en 3 s, épaule basse.", ["elastiques"], reps(12), { unilateral: true }),
               v("Y sur swiss ball", "Ventre sur le swiss ball, monter les bras en Y dans le prolongement du corps, pouces vers le plafond, nuque dans l'axe.", ["swiss_ball"], reps(12))],
         "4": [v("Rotation externe sur le côté, tempo", "Allongé sur le côté, coude du dessus collé au corps plié à 90°, lever la main en 2 s, tenir 1 s, redescendre en 4 s, épaule loin de l'oreille.", ["tapis_sol"], reps(12), { unilateral: true }),
               v("Pompes scapulaires au mur, pieds reculés", "Pieds nus reculés de deux grands pas, mains au mur à hauteur d'épaules, bras tendus, rapprocher puis écarter les omoplates, corps aligné des talons à la tête, arrêter si les pieds glissent.", ["aucun"], reps(12))],

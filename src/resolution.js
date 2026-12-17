@@ -35,12 +35,13 @@
     pliobox: "pliobox", rip_trainer: "rip_trainer", baton: "baton", echelle_rythme: "echelle", step: "step",
     sangles_suspension: "sangles", corde_saut: "corde", swiss_ball: "swiss_ball" };
   // Une ressource par exemplaire pris : « step haut » = les deux steps de
-  // 15 cm empilés (Copenhague, pompes mains sur le step haut).
+  // 15 cm empilés (Copenhague, pompes mains sur le step haut). Depuis le
+  // 16/12/2026, les consignes peuvent le dire en clair : « deux steps empilés ».
   function ressources(v) {
     var texte = v.nom + " " + v.description, r = [];
     if (/\bmur\b/i.test(texte.replace(/sans mur/gi, ""))) r.push("mur");
     v.materiel.forEach(function (m) { if (PAR_MATERIEL[m]) r.push(PAR_MATERIEL[m]); });
-    if (r.indexOf("step") !== -1 && /step (réglé )?haut/i.test(texte)) r.push("step");
+    if (r.indexOf("step") !== -1 && /step (réglé )?haut|deux steps empilés/i.test(texte)) r.push("step");
     return r;
   }
   function compter(liste, r) { return liste.filter(function (x) { return x === r; }).length; }
